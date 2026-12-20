@@ -16,6 +16,11 @@ assert.strictEqual(N.detectEncoding(N.encode('ąę', 'Windows-1250')), 'Windows-
 assert.strictEqual(N.encode('€ ą', 'Windows-1252').length, 3); // „ą” nie istnieje w 1252 → „?”
 assert.strictEqual(N.decode(N.encode('€ ą', 'Windows-1252'), 'Windows-1252'), '€ ?');
 
+// UTF-8 BOM: nie wolno obcinać tekstu bez pełnego znacznika EF BB BF.
+assert.strictEqual(N.decode(new TextEncoder().encode('\uF000abc'), 'UTF-8 BOM'), '\uF000abc');
+assert.strictEqual(N.decode(Uint8Array.of(0xEF, 0xBB, 0xBF, 0x61), 'UTF-8 BOM'), 'a');
+assert.strictEqual(N.decode(Uint8Array.of(0xEF), 'UTF-8 BOM'), '\uFFFD');
+
 // końce wierszy
 assert.strictEqual(N.detectEol('a\r\nb\r\nc'), 'CRLF');
 assert.strictEqual(N.detectEol('a\nb\nc'), 'LF');
