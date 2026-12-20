@@ -76,3 +76,8 @@ assert.strictEqual(I.pick('', ['de-AT']), 'de');
 assert.strictEqual(I.pick('', ['ja']), 'en');
 assert.strictEqual(I.APP_NAMES.pl, 'Notatnik by Paker');
 console.log('Notatnik: testy OK');
+
+// Feedback link contains only known public context; desktop does not guess the OS.
+assert.strictEqual(N.feedbackLink('pl','Android'),'https://pakersoft.com/feedback/index.html#app=notepad&lang=pl&platform=Android');
+assert.strictEqual(N.feedbackLink('en','Web'),'https://pakersoft.com/feedback/index.html#app=notepad&lang=en&platform=Web');
+assert.strictEqual(N.feedbackLink('secret&x','C:/Users/Example/private.txt'),'https://pakersoft.com/feedback/index.html#app=notepad&lang=en');

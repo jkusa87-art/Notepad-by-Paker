@@ -136,5 +136,12 @@
   const BAD_EXT = /\.(exe|bat|cmd|com|msi|scr|ps1|vbs|lnk|dll|reg|jar|pif|hta|cpl)$/i;
   const isSafeSaveName = (n) => typeof n === 'string' && n.length <= 100 && n === safeFileName(n) && /\.[A-Za-z0-9]{1,8}$/.test(n) && !BAD_EXT.test(n);
 
-  return { MAX_BYTES, ENCODINGS, detectEncoding, decode, encode, detectEol, normalizeEol, withEol, makeRegex, findAll, replaceAll, lineCol, lineStart, countLines, stats, baseName, safeFileName, isSafeSaveName };
+  // Only public application context. Never include a document name or text.
+  function feedbackLink(lang, platform) {
+    const params = new URLSearchParams({app:'notepad',lang:lang==='pl'?'pl':'en'});
+    if (platform==='Android'||platform==='Web') params.set('platform',platform);
+    return 'https://pakersoft.com/feedback/index.html#'+params.toString();
+  }
+
+  return { feedbackLink, MAX_BYTES, ENCODINGS, detectEncoding, decode, encode, detectEol, normalizeEol, withEol, makeRegex, findAll, replaceAll, lineCol, lineStart, countLines, stats, baseName, safeFileName, isSafeSaveName };
 });
