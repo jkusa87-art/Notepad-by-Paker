@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const w = fs.readFileSync('.github/workflows/release.yml','utf8');
+const n = fs.readFileSync('desktop/installer/notepad.nsi','utf8');
+assert.ok(!w.includes("tags: ['v*']"));
+for (const token of ['GITHUB_SHA" == "$main_sha"', 'sha256sum -c SHA256SUMS.txt', 'target_commitish', 'adb install -r Notepad-Android.apk', 'Test Windows upgrade and uninstall lifecycle', 'Notepad-Linux.AppImage Notepad-Android.apk)', 'Release signing credentials required']) assert.ok(w.includes(token), token);
+assert.ok(!w.includes('continue-on-error: true'));
+assert.ok(!w.includes('UNSIGNED_APK'));
+assert.ok(n.includes('Delete "$INSTDIR\\license.txt"'));
+assert.ok(!n.includes('RMDir /r "$INSTDIR"'));
+console.log('Release guards OK');

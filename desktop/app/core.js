@@ -23,7 +23,7 @@
   function decode(b, enc) {
     enc = enc || detectEncoding(b);
     let start = 0;
-    if (enc === 'UTF-8 BOM' && b[0] === 0xEF) start = 3;
+    if (enc === 'UTF-8 BOM' && b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) start = 3;
     if ((enc === 'UTF-16 LE' && b[0] === 0xFF && b[1] === 0xFE) || (enc === 'UTF-16 BE' && b[0] === 0xFE && b[1] === 0xFF)) start = 2;
     const label = enc === 'UTF-8 BOM' ? 'utf-8' : enc.toLowerCase().replace(' le', 'le').replace(' be', 'be').replace(/\s/g, '');
     return new TextDecoder(label).decode(b.subarray(start));

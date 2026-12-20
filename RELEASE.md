@@ -1,4 +1,4 @@
-## Notepad by Paker 0.1.1
-- Pierwsza wersja: karty, numery wierszy, szukanie i zamiana (także wyrażenia regularne), rozpoznawanie kodowania (UTF-8, UTF-16, Windows-1250 i inne), wybór końca wiersza.
-- Komputer (Windows, Linux), Android i przeglądarka; 14 języków; praca zapisywana na bieżąco, więc nic nie ginie po zamknięciu okna.
-- Wydanie z podpisanym APK na Androida.
+## Notepad by Paker 0.1.2
+- PL: Naprawiono rozpoznawanie pełnego znacznika UTF-8 BOM przy ręcznym wyborze kodowania; tekst bez BOM nie jest obcinany. Deinstalator usuwa własny plik licencji, zachowując dokumenty użytkownika. Dodano rzeczywiste testy aktualizacji Windows i Android, weryfikację podpisu oraz kompletnego draftu SHA-256 przed publikacją.
+- EN: Fixed handling of UTF-8 BOM when encoding is selected manually; text without a BOM is not truncated. The uninstaller removes its own license file while preserving user documents. Added Windows and Android upgrade tests, signing checks and full draft SHA-256 verification before publication.
+- Zachowano wszystkie 14 języków / All 14 languages retained.

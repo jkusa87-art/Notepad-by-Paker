@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Notepad by Paker"
 !define EXE "Notepad by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.1.1"
+  !define VERSION "0.1.2"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -340,6 +340,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\记事本 by Paker.lnk"
   Delete "$SMPROGRAMS\Notepad by Paker.lnk"
   !include "uninstall-files.nsh"
+  Delete "$INSTDIR\license.txt"
   Delete "$INSTDIR\Odinstaluj.exe"
   RMDir "$INSTDIR"
   DeleteRegKey HKLM "${UNINSTKEY}"
