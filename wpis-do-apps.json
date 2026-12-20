@@ -1,0 +1,53 @@
+{
+  "id": "notepad",
+  "name": "Notatnik by Paker",
+  "nameEn": "Notepad by Paker",
+  "repo": "jkusa87-art/Notepad-by-Paker",
+  "asset": "Notepad-Windows.exe",
+  "silentArgs": "/S",
+  "uninstallKey": "PakerNotepad",
+  "exe": "Notepad by Paker.exe",
+  "icon": "https://jkusa87-art.github.io/img/notepad.png",
+  "page": "https://jkusa87-art.github.io/Notepad-by-Paker/",
+  "web": "https://jkusa87-art.github.io/Notepad-by-Paker/",
+  "android": {
+    "package": "io.github.jkusa87art.notepad",
+    "asset": "Notepad-Android.apk"
+  },
+  "about": {
+    "pl": "Szybki edytor tekstu z kartami, numerami wierszy, szukaniem i zamianą (także wyrażenia regularne) oraz rozpoznawaniem kodowania. Działa też na Androidzie i w przeglądarce.",
+    "en": "Fast text editor with tabs, line numbers, find and replace (regular expressions too) and encoding detection. Also on Android and in the browser.",
+    "de": "Schneller Texteditor mit Tabs, Zeilennummern, Suchen und Ersetzen (auch mit regulären Ausdrücken) und Erkennung der Zeichenkodierung. Auch für Android und im Browser.",
+    "fr": "Éditeur de texte rapide avec onglets, numéros de ligne, recherche et remplacement (expressions régulières aussi) et détection de l’encodage. Aussi sur Android et dans le navigateur.",
+    "es": "Editor de texto rápido con pestañas, números de línea, buscar y reemplazar (también expresiones regulares) y detección de codificación. También en Android y en el navegador.",
+    "it": "Editor di testo veloce con schede, numeri di riga, trova e sostituisci (anche espressioni regolari) e rilevamento della codifica. Anche su Android e nel browser.",
+    "pt": "Editor de texto rápido com abas, números de linha, localizar e substituir (também expressões regulares) e detecção de codificação. Também no Android e no navegador.",
+    "nl": "Snelle teksteditor met tabbladen, regelnummers, zoeken en vervangen (ook reguliere expressies) en detectie van de tekencodering. Ook op Android en in de browser.",
+    "cs": "Rychlý textový editor s kartami, čísly řádků, hledáním a nahrazováním (i regulární výrazy) a rozpoznáním kódování. Také pro Android a v prohlížeči.",
+    "sk": "Rýchly textový editor s kartami, číslami riadkov, hľadaním a nahrádzaním (aj regulárne výrazy) a rozpoznaním kódovania. Aj pre Android a v prehliadači.",
+    "uk": "Швидкий текстовий редактор із вкладками, номерами рядків, пошуком і заміною (також регулярні вирази) та визначенням кодування. Також на Android і в браузері.",
+    "ru": "Быстрый текстовый редактор с вкладками, номерами строк, поиском и заменой (в том числе регулярные выражения) и определением кодировки. Также на Android и в браузере.",
+    "tr": "Sekmeler, satır numaraları, bul ve değiştir (düzenli ifadeler dahil) ve kodlama algılama içeren hızlı metin düzenleyici. Android’de ve tarayıcıda da.",
+    "zh": "带标签页、行号、查找替换（含正则表达式）和编码识别的快速文本编辑器。也支持 Android 和浏览器。"
+  },
+  "platforms": {
+    "pl": "Windows · Android · Linux · przeglądarka",
+    "en": "Windows · Android · Linux · web",
+    "de": "Windows · Android · Linux · Web",
+    "fr": "Windows · Android · Linux · web",
+    "es": "Windows · Android · Linux · web",
+    "it": "Windows · Android · Linux · web",
+    "pt": "Windows · Android · Linux · web",
+    "nl": "Windows · Android · Linux · web",
+    "cs": "Windows · Android · Linux · prohlížeč",
+    "sk": "Windows · Android · Linux · prehliadač",
+    "uk": "Windows · Android · Linux · браузер",
+    "ru": "Windows · Android · Linux · браузер",
+    "tr": "Windows · Android · Linux · tarayıcı",
+    "zh": "Windows · Android · Linux · 网页版"
+  },
+  "downloads": {
+    "linux": "Notepad-Linux.AppImage"
+  },
+  "category": "biuro"
+}
