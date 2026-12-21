@@ -155,3 +155,8 @@ header{position:static}
 .status select{padding:2px 6px;font-size:12px}
 .foot{padding:4px 18px}
 @media(max-width:700px){.vsep{display:none}.find input[type=text]{width:100%;max-width:none}}
+
+/* PakerSoft: kontrast i czytelność sterowania */
+:root[data-theme="light"] { --acc:#1556a5; --mut:#475569; }
+:root[data-theme="light"] .btn.pri, :root[data-theme="light"] .vtab.on,
+:root[data-theme="light"] .seg button.on, :root[data-theme="light"] .chip.on { color:#fff; }
