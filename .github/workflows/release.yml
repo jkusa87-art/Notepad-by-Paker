@@ -51,6 +51,7 @@ jobs:
           ./sync.sh
           git diff --exit-code -- web desktop/app android/app/src/main/assets
           node tests/test.js
+          node tests/notes.cjs
           node tests/release.cjs
           for f in shared/*.js web/*.js desktop/*.js; do node --check "$f"; done
   desktop-linux:
@@ -60,6 +61,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Dane logowania do synchronizacji
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: node tools/google-config.cjs
       - name: Build AppImage
         working-directory: desktop
         run: |
@@ -74,11 +80,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Dane logowania do synchronizacji
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: node tools/google-config.cjs
       - name: Build app folder
         working-directory: desktop
         run: |
           npm install
           npm run dist:win -- --publish never
+      - name: Karteczki na pulpicie, przypomnienia i „Pokaż pulpit”
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          npx electron ../tests/pulpit.cjs | Out-String -Stream
+          if ($LASTEXITCODE -ne 0) { throw "test karteczek" }
       - name: Build installer (NSIS)
         shell: pwsh
         env:
@@ -159,6 +176,11 @@ jobs:
             echo '::error::Release signing credentials required for update test.'
             exit 1
           fi
+      - name: Dane logowania do synchronizacji
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: node tools/google-config.cjs && ./sync.sh
       - name: Build APK
         working-directory: android
         run: gradle assembleRelease --no-daemon
@@ -217,7 +239,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash -euo pipefail -c 'test -s previous/Notepad-Android.apk; adb install previous/Notepad-Android.apk; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; adb install -r Notepad-Android.apk; adb shell am force-stop io.github.jkusa87art.notepad; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; adb shell dumpsys package io.github.jkusa87art.notepad | tr -d "\r" | grep -E "versionCode=106([[:space:]]|$)"; adb uninstall io.github.jkusa87art.notepad'
+          script: bash -euo pipefail -c 'test -s previous/Notepad-Android.apk; adb install previous/Notepad-Android.apk; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; adb install -r Notepad-Android.apk; adb shell am force-stop io.github.jkusa87art.notepad; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; bash tests/android-notes.sh; adb shell dumpsys package io.github.jkusa87art.notepad | tr -d "\r" | grep -E "versionCode=200([[:space:]]|$)"; adb uninstall io.github.jkusa87art.notepad'
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Notepad-Android.apk, if-no-files-found: error }
       - if: always()

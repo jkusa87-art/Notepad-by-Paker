@@ -11,12 +11,13 @@ Szybki edytor tekstu z rodziny Paker w trzech wersjach, ze wspólnym kodem (`sha
 | Strona | `web/` | PWA, działa offline po pierwszym wejściu; w Chrome/Edge zapisuje w miejscu pliku |
 
 ## Funkcje
+- notatki: karteczki, listy do odhaczania, przypomnienia (także powtarzane), przypinanie do pulpitu na komputerze
 - karty, numery wierszy, zawijanie wierszy, rozmiar czcionki, wcięcie (tabulator lub spacje), automatyczne wcięcie po Enter
 - szukanie i zamiana: wielkość liter, całe słowa, wyrażenia regularne (`$1`, `$&`, `$<nazwa>`)
 - rozpoznawanie kodowania przy otwieraniu (UTF-8, UTF-8 z BOM, UTF-16, Windows-1250/1252, ISO-8859-2) i wybór przy zapisie
 - koniec wiersza LF / CRLF / CR zachowywany albo zmieniany jednym kliknięciem
 - bieżąca kopia robocza (do ok. 3 MB), więc po zamknięciu okna praca wraca
-- 14 języków, motyw jasny/ciemny; wszystko lokalnie, bez konta
+- 14 języków, motyw jasny/ciemny; konto nie jest potrzebne
 
 Brak podświetlania składni — to zwykły edytor tekstu, nie IDE.
 

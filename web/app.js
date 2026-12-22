@@ -50,6 +50,9 @@
     <div class="sp"></div>
     <select id="lang" style="width:auto" aria-label="${T('Język')}">${Object.keys(I.NAMES).map((c) => `<option value="${c}"${c === LANG ? ' selected' : ''}>${I.NAMES[c]}</option>`).join('')}</select>
   </header>
+  <div class="tabsbar" role="tablist"><button class="mtab" id="mNotes" role="tab">${T('Notatki')}</button><button class="mtab" id="mText" role="tab">${T('Edytor tekstu')}</button></div>
+  <section id="pNotes" class="pnotes" role="tabpanel"></section>
+  <section id="pText" class="ptext" role="tabpanel">
   <div class="bar" role="toolbar">
     <button class="btn" id="bNew" title="Ctrl+N">${T('Nowy')}</button>
     <button class="btn" id="bOpen" title="Ctrl+O">${T('Otwórz…')}</button>
@@ -86,7 +89,7 @@
     <label>${T('Kodowanie')} <select id="sEnc" style="width:auto">${N.ENCODINGS.map((e) => `<option>${e}</option>`).join('')}</select></label>
     <label>${T('Koniec wiersza')} <select id="sEol" style="width:auto"><option>LF</option><option>CRLF</option><option>CR</option></select></label>
   </div>
-  <div class="foot">${T('Wszystko dzieje się lokalnie – nic nie jest wysyłane.')} <a href="https://jkusa87-art.github.io/" target="_blank" rel="noopener">${T('Program z rodziny Paker')}</a></div>`;
+  </section>`;
 
   const ed = $('#ed'), gutter = $('#gutter');
   let toastTimer = 0;
@@ -94,6 +97,29 @@
     let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
   }
+
+  /* ====================== notatki / edytor ====================== */
+  let mode = '';
+  function setMode(m) {
+    if (mode === m) return; mode = m; store.set('mode', m);
+    $('#pNotes').hidden = m !== 'notes'; $('#pText').hidden = m !== 'text';
+    for (const [id, k] of [['#mNotes', 'notes'], ['#mText', 'text']]) { $(id).classList.toggle('on', k === m); $(id).setAttribute('aria-selected', String(k === m)); }
+    if (m === 'text') { gutterLines = 0; renderGutter(); renderTabs(); ed.focus(); } else document.title = NAME;
+  }
+  window.pakerMode = setMode;
+  $('#mNotes').onclick = () => setMode('notes'); $('#mText').onclick = () => setMode('text');
+  const V = window.PakerNotesView; let boardReady = false;
+  V.ready.then(() => { if (!boardReady) { boardReady = true; V.board($('#pNotes')); } }, () => {});
+  window.pakerBack = () => { if (V.modals.length) { V.modals[V.modals.length - 1].close(); return true; } return false; };
+  if (desktop || (android && window.PakerSync.ready)) window.PakerProgramSettings = { mount(root) {
+    root.classList.add('nset'); const h = V.el('b', '', T('Synchronizacja')), p = V.el('div'); if (window.PakerSync.ready && (desktop || android)) root.append(h, p); const stop = V.syncPanel(p);
+    if (desktop && window.paker.notes) window.paker.notes.options().then((o) => {
+      const box = V.el('div'); for (const [k, text] of [['startup', 'Uruchamiaj z systemem, żeby działały karteczki i przypomnienia'], ['tray', 'Po zamknięciu okna działaj dalej przy zegarze']]) {
+        const l = V.el('label', 'chk'), c = V.el('input'); c.type = 'checkbox'; c.checked = !!o[k]; c.onchange = () => window.paker.notes.options({ [k]: c.checked }); l.append(c, ' ' + T(text)); box.append(l);
+      } root.append(V.el('b', '', T('Program')), box);
+    });
+    return stop;
+  } };
 
   /* ====================== widok edytora ====================== */
   const doc = () => docs[cur];
@@ -121,7 +147,7 @@
   }
   function renderTabs() {
     $('#tabs').innerHTML = docs.map((d, i) => `<div class="tab${i === cur ? ' on' : ''}" role="tab" aria-selected="${i === cur}" data-i="${i}"><span class="tn">${d.dirty ? '● ' : ''}${esc(d.name || T('Bez tytułu'))}</span><button class="x" data-x="${i}" title="${T('Zamknij')}" aria-label="${T('Zamknij')}">✕</button></div>`).join('') + '<button class="btn sm" id="tabNew" aria-label="' + T('Nowy') + '">+</button>';
-    document.title = (doc().dirty ? '● ' : '') + (doc().name || T('Bez tytułu')) + ' – ' + NAME;
+    if (mode === 'text') document.title = (doc().dirty ? '● ' : '') + (doc().name || T('Bez tytułu')) + ' – ' + NAME;
   }
   function renderStatus() {
     const d = doc(), pos = ed.selectionStart, lc = N.lineCol(ed.value, pos);
@@ -345,6 +371,7 @@
   $('#lang').onchange = (e) => { store.set('lang', e.target.value); location.reload(); };
 
   document.addEventListener('keydown', (e) => {
+    if (mode !== 'text') return;
     const k = e.key.toLowerCase();
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     if (k === 's') { e.preventDefault(); save(e.shiftKey); }
@@ -359,7 +386,7 @@
   window.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
   window.addEventListener('drop', async (e) => {
     if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-    e.preventDefault();
+    e.preventDefault(); setMode('text');
     for (const f of e.dataTransfer.files) { try { addFromBytes(f.name, new Uint8Array(await f.arrayBuffer()), null); } catch (err) { toast(T('Nie udało się odczytać pliku')); } }
   });
   window.addEventListener('beforeunload', () => { syncCur(); clearTimeout(saveTimer); persistNow(); });
@@ -367,4 +394,6 @@
 
   window.pakerPause = () => { syncCur(); clearTimeout(saveTimer); persistNow(); };
   restore(); applySettings(); show(cur);
+  // pierwsze uruchomienie: telefon zaczyna od notatek, komputer od edytora, chyba że nic w nim nie ma
+  setMode(['notes', 'text'].includes(store.get('mode', '')) ? store.get('mode', '') : android ? 'notes' : 'text');
 })();

@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Notepad by Paker"
 !define EXE "Notepad by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.1.6"
+  !define VERSION "0.2.0"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -327,6 +327,9 @@ Section "Uninstall"
   Sleep 300
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegKey HKLM "Software\Paker\Notepad"
+  ; start razem z systemem (karteczki i przypomnienia); notatki użytkownika zostają
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "NotepadByPaker"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "NotepadByPaker"
   !insertmacro PakerUsunSkroty "$INSTDIR\${EXE}" all
   Delete "$SMPROGRAMS\Bloc de notas by Paker.lnk"
   Delete "$SMPROGRAMS\Bloc-notes by Paker.lnk"

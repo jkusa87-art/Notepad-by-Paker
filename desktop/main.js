@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { pathToFileURL } = require('url');
 
 const APP_URL = pathToFileURL(path.join(__dirname, 'app', 'index.html')).href;
-let win = null;
+let win = null, notes = null;
 const trusted = e => win && !win.isDestroyed() && e.sender === win.webContents && e.senderFrame === win.webContents.mainFrame && e.senderFrame.url === APP_URL;
 const trustedWC = wc => win && !win.isDestroyed() && wc === win.webContents && wc.getURL() === APP_URL;
 
@@ -29,6 +29,11 @@ function appTitle() {
   catch { return 'Notepad by Paker'; }
 }
 
+function openMain(then) {
+  if (!win || win.isDestroyed()) { createWindow(); if (then) win.webContents.once('did-finish-load', () => setTimeout(() => then(win), 400)); return; }
+  if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (then) then(win);
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 780, minWidth: 700, minHeight: 520, backgroundColor: '#0f1420',
@@ -36,6 +41,7 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.on('closed', () => { win = null; if (notes && !notes.staying()) app.quit(); });
   win.webContents.setWindowOpenHandler(({ url }) => { try { const u = new URL(url); if (['http:', 'https:'].includes(u.protocol) && u.hostname && !u.username && !u.password) shell.openExternal(u.href).catch(() => {}); } catch (e) { /* zły adres */ } return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (url !== APP_URL) e.preventDefault(); });
 }
@@ -43,7 +49,7 @@ function createWindow() {
 Menu.setApplicationMenu(null);
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.on('second-instance', () => openMain());
 
   /* open({ filters:[{name,extensions}], multi, maxMB }) -> [{ name, token, data }] */
   ipcMain.handle('open', async (e, o) => {
@@ -85,7 +91,11 @@ else {
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((wc, permission, cb, details) => { cb(false) });
     session.defaultSession.setPermissionCheckHandler((wc, permission, origin, details) => { return false; });
-    createWindow();
+    notes = require('./notes.js')(() => win, openMain);
+    // start razem z systemem: tylko karteczki, przypomnienia i ikona przy zegarze
+    if (!(process.argv.includes('--tray') && notes.staying())) createWindow();
   });
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => { if (!notes || !notes.staying()) app.quit(); });
 }
+
+module.exports = { notes: () => notes, win: () => win, openMain }; // dla testów

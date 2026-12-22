@@ -40,6 +40,8 @@ class MainActivity : Activity() {
     // napisy w języku wybranym w interfejsie (do tego czasu: systemowym)
     private var texts: Context? = null
     private var fileCb: ValueCallback<Array<Uri>>? = null
+    private var noteToOpen: String? = null
+    private lateinit var bridge: Bridge
 
     private companion object {
         const val REQ_FILE = 12
@@ -123,9 +125,23 @@ class MainActivity : Activity() {
             }
         }
 
-        web.addJavascriptInterface(Bridge(), "PakerAndroid")
+        noteToOpen = noteOf(intent)
+        bridge = Bridge()
+        web.addJavascriptInterface(bridge, "PakerAndroid")
         web.loadUrl(APP_URL)
     }
+
+    private fun noteOf(i: Intent?): String? = i?.getStringExtra("note")?.takeIf { it.matches(Regex("[A-Za-z0-9-]{1,40}")) }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val id = noteOf(intent) ?: return
+        web.evaluateJavascript("window.pakerOpenNote && window.pakerOpenNote('$id')", null)
+    }
+
+    override fun onStart() { super.onStart(); BackgroundSync.screenOpen = true }
+    override fun onStop() { BackgroundSync.screenOpen = false; super.onStop() }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -157,6 +173,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         fileCb?.onReceiveValue(null)
         fileCb = null
+        bridge.stop()
         web.removeJavascriptInterface("PakerAndroid")
         web.destroy()
         super.onDestroy()
@@ -192,7 +209,14 @@ class MainActivity : Activity() {
     }
 
     /** Most JS → Android (wywoływany ze strony jako window.PakerAndroid). */
-    inner class Bridge {
+    inner class Bridge : NotesBridge(this@MainActivity, { if (isDestroyed) null else web }) {
+        @JavascriptInterface
+        fun askNotifications() { runOnUiThread { Reminders.ask(this@MainActivity) } }
+
+        /** Notatka, z której powiadomienia otwarto program (raz). */
+        @JavascriptInterface
+        fun startNote(): String { val n = noteToOpen ?: ""; noteToOpen = null; return n }
+
         @JavascriptInterface
         fun saveFile(b64: String, name: String, mime: String): Boolean {
             return try {
