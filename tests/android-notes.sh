@@ -21,7 +21,8 @@ PY
   done
   echo "Brak na ekranie: $1"; cat u.xml; adb logcat -d -s chromium:* AndroidRuntime:* | tail -40; exit 1
 }
-tap "New note"; adb shell input text Doctor; sleep 1; adb shell input keyevent 111 || true; sleep 1
+adb shell settings put secure show_ime_with_hard_keyboard 0
+tap "New note"; sleep 1; adb shell input text Doctor; sleep 1
 tap "In an hour"; sleep 2
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null; sleep 2
 adb shell dumpsys alarm | grep -q "$P" || { echo "Brak alarmu"; exit 1; }
