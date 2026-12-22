@@ -14,6 +14,8 @@
   const LANG = I.pick(store.get('lang', ''), navigator.languages && navigator.languages.length ? navigator.languages : navigator.language);
   const T = I.translator(LANG);
   const NAME = I.APP_NAMES[LANG] || I.APP_NAMES.en;
+  const feedbackLabel = ({pl:'Prześlij uwagi',en:'Send feedback',de:'Feedback senden',fr:'Envoyer un avis',es:'Enviar comentarios',it:'Invia feedback',pt:'Enviar feedback',nl:'Feedback sturen',cs:'Odeslat zpětnou vazbu',sk:'Odoslať spätnú väzbu',uk:'Надіслати відгук',ru:'Отправить отзыв',tr:'Geri bildirim gönder',zh:'发送反馈'})[LANG] || 'Send feedback';
+  const feedbackUrl = N.feedbackLink(LANG, android ? 'Android' : desktop ? '' : 'Web');
   document.documentElement.lang = LANG;
   document.title = NAME;
   if (android && window.PakerAndroid.setLang) window.PakerAndroid.setLang(LANG);
@@ -86,8 +88,14 @@
     <label>${T('Kodowanie')} <select id="sEnc" style="width:auto">${N.ENCODINGS.map((e) => `<option>${e}</option>`).join('')}</select></label>
     <label>${T('Koniec wiersza')} <select id="sEol" style="width:auto"><option>LF</option><option>CRLF</option><option>CR</option></select></label>
   </div>
-  <div class="foot">${T('Wszystko dzieje się lokalnie – nic nie jest wysyłane.')} <a href="https://jkusa87-art.github.io/" target="_blank" rel="noopener">${T('Program z rodziny Paker')}</a></div>`;
+  <div class="foot">${T('Wszystko dzieje się lokalnie – nic nie jest wysyłane.')} <a href="https://jkusa87-art.github.io/" target="_blank" rel="noopener">${T('Program z rodziny Paker')}</a> · <a id="feedback-link" href="${esc(feedbackUrl)}" target="_blank" rel="noopener noreferrer">${esc(feedbackLabel)}</a></div>`;
 
+  if (android && typeof window.PakerAndroid.openUrl === 'function') {
+    $('#feedback-link').addEventListener('click', e => {
+      e.preventDefault();
+      window.PakerAndroid.openUrl(feedbackUrl);
+    });
+  }
   const ed = $('#ed'), gutter = $('#gutter');
   let toastTimer = 0;
   function toast(msg) {
