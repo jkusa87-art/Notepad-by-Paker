@@ -1,0 +1,34 @@
+name: Modele rozpoznawania mowy
+# Składniki, które program pobiera na życzenie użytkownika. Wydanie „glos-1” nie jest wydaniem programu (nigdy „latest”).
+on:
+  push:
+    branches: ['modele-*']
+permissions:
+  contents: write
+jobs:
+  modele:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobranie, sprawdzenie i spakowanie
+        run: |
+          set -euo pipefail
+          R=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          curl -sSfL --retry 4 -o p.tbz $R/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2
+          curl -sSfL --retry 4 -o s.tbz $R/speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2
+          curl -sSfL --retry 4 -o t.onnx $R/speaker-recongition-models/nemo_en_titanet_small.onnx
+          tar xjf p.tbz; tar xjf s.tbz; mkdir m
+          mv sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/{encoder.int8.onnx,decoder.int8.onnx,joiner.int8.onnx,tokens.txt} m/
+          mv sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx m/segmentation.int8.onnx; mv t.onnx m/speaker.onnx
+          node -e "
+            const V=require('./shared/voice-models.js');for(const f of V.FILES)console.log(f.sha+'  '+f.name)" > sums
+          (cd m && sha256sum -c ../sums && gzip -6 *)
+          ls -l m; du -ch m | tail -1
+      - name: Wydanie
+        run: |
+          set -euo pipefail
+          tag=$(node -p "require('./shared/voice-models.js').TAG")
+          printf '%s\n' 'Składniki do rozpoznawania mowy w Notatniku by Paker. Program pobiera je sam, gdy włączysz tę funkcję. To nie jest wydanie programu.' '' 'Speech recognition components, downloaded by the program itself when you turn the feature on. This is not a program release.' '' '- parakeet-tdt-0.6b-v3: NVIDIA, CC BY 4.0 (ONNX int8: sherpa-onnx)' '- titanet small: NVIDIA NeMo, CC BY 4.0' '- pyannote segmentation 3.0: CNRS, MIT' > n.md
+          gh release create "$tag" m/*.gz --target "$GITHUB_SHA" --latest=false --title 'Składniki rozpoznawania mowy' --notes-file n.md
