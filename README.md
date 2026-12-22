@@ -1,5 +1,7 @@
 # Notatnik by Paker / Notepad by Paker — zapisze każdą myśl
 
+[English](README.en.md)
+
 Szybki edytor tekstu z rodziny Paker w trzech wersjach, ze wspólnym kodem (`shared/`).
 
 | Wersja | Folder | Co robi |
