@@ -1,3 +1,5 @@
+/* starszy WebView (przed 86) nie zna replaceChildren */
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function () { while (this.lastChild) this.removeChild(this.lastChild); this.append.apply(this, arguments); };
 /* Notatki – interfejs: karteczki, listy do odhaczania, przypomnienia i synchronizacja (ten sam kod w głównym oknie i w karteczce na pulpicie). */
 (function () {
   const P = window.PakerNotes, I = window.PakerI18n, desktop = window.paker && window.paker.notes ? window.paker.notes : null, android = window.PakerAndroid || null;

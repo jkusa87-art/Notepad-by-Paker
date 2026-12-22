@@ -185,7 +185,7 @@ header{position:static}
 .nitem.done span,.nitem.done input[type=text]{text-decoration:line-through;opacity:.6}
 .ndone{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;font-size:12px;opacity:.85}
 .ndue{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:99px;font-size:12px;background:#7f7f7f33}.ndue.late{background:#c62828;color:#fff}
-.nmodal{position:fixed;inset:0;z-index:2147483050;display:flex;align-items:center;justify-content:center;padding:12px;background:#0008}
+.nmodal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483050;display:flex;align-items:center;justify-content:center;padding:12px;background:#0008}
 .nbox{display:flex;flex-direction:column;width:min(620px,100%);max-height:100%;overflow:auto;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:0 12px 40px #0008}
 .nbox[data-color]{background:var(--n);border-color:var(--ne)}.nbox.small{width:min(420px,100%)}
 .nh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:16px}.nh>b{flex:1;overflow-wrap:anywhere}
