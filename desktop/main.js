@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session } = require('electron');
 const path = require('path');
+const saveDir = require('./paker-folder')('Notatnik', 'Notepad'); // Pobrane/Paker/<nazwa>, do zmiany w ustawieniach
 const fs = require('fs');
 const crypto = require('crypto');
 const { pathToFileURL } = require('url');
@@ -74,7 +75,7 @@ else {
     if (!trusted(e) || !okName(name)) return null;
     const bytes = decodeB64(data, MAX_SAVE); if (!bytes) return null;
     const ext = path.extname(name).slice(1);
-    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: ext.toUpperCase(), extensions: [ext] }, { name: '*', extensions: ['*'] }] });
+    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(saveDir(), name), filters: [{ name: ext.toUpperCase(), extensions: [ext] }, { name: '*', extensions: ['*'] }] });
     if (r.canceled || !r.filePath || BAD_EXT.test(r.filePath)) return null;
     await fs.promises.writeFile(r.filePath, bytes);
     return { token: grant(r.filePath), name: path.basename(r.filePath) };
@@ -93,7 +94,7 @@ else {
     const mic = (wc, permission, d) => trustedWC(wc) && permission === 'media' && (d.mediaTypes ? d.mediaTypes.every(t => t === 'audio') && d.mediaTypes.length > 0 : d.mediaType === 'audio');
     session.defaultSession.setPermissionRequestHandler((wc, permission, cb, details) => cb(mic(wc, permission, details || {})));
     session.defaultSession.setPermissionCheckHandler((wc, permission, origin, details) => mic(wc, permission, details || {}));
-    voice = require('./voice.js')(trusted, () => win);
+    voice = require('./voice.js')(trusted, () => win, saveDir);
     notes = require('./notes.js')(() => win, openMain);
     // start razem z systemem: tylko karteczki, przypomnienia i ikona przy zegarze
     if (!(process.argv.includes('--tray') && notes.staying())) createWindow();

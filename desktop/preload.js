@@ -23,3 +23,4 @@ contextBridge.exposeInMainWorld('paker', {
     onOpen: (fn) => { ipcRenderer.on('notes:open', (e, id) => fn(id)); },
   },
 });
+contextBridge.exposeInMainWorld('pakerFolder', (a) => ipcRenderer.invoke('paker-folder', a));

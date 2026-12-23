@@ -5,7 +5,7 @@ const path = require('path'), fs = require('fs'), crypto = require('crypto'), zl
 const { pathToFileURL } = require('url'), { Readable, Transform } = require('stream'), { pipeline } = require('stream/promises');
 const M = require('./app/voice-models.js'), V = require('./app/voice-core.js');
 
-module.exports = function start(trusted, getMain) {
+module.exports = function start(trusted, getMain, saveDir) {
   const base = app.getPath('userData'), recDir = path.join(base, 'recordings'), modDir = path.join(base, 'voice', M.TAG);
   const okId = (v) => typeof v === 'string' && /^[a-z0-9-]{1,40}$/i.test(v), file = (id) => path.join(recDir, id + '.wav');
   const send = (e) => { const w = getMain(); if (w && !w.isDestroyed()) w.webContents.send('voice:event', e); };
@@ -64,7 +64,7 @@ module.exports = function start(trusted, getMain) {
   on('sweep', (ids) => { if (Array.isArray(ids)) sweep(ids.filter(okId)); });
   on('save', withId(async (id, name) => {
     if (typeof name !== 'string' || !/^[^\\/:*?"<>|\u0000-\u001f]{1,80}\.wav$/.test(name) || !size(file(id))) return false;
-    const r = await dialog.showSaveDialog(getMain(), { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'WAV', extensions: ['wav'] }] }); if (r.canceled || !r.filePath) return false;
+    const r = await dialog.showSaveDialog(getMain(), { defaultPath: path.join(saveDir(), name), filters: [{ name: 'WAV', extensions: ['wav'] }] }); if (r.canceled || !r.filePath) return false;
     await fs.promises.copyFile(file(id), /\.wav$/i.test(r.filePath) ? r.filePath : r.filePath + '.wav'); return true;
   }));
   on('run', withId((id, people) => { if ([-1, 0, 2, 3, 4].includes(people)) run(id, people); }));
