@@ -244,7 +244,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash -euo pipefail -c 'test -s previous/Notepad-Android.apk; adb install previous/Notepad-Android.apk; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; adb install -r Notepad-Android.apk; adb shell am force-stop io.github.jkusa87art.notepad; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; bash tests/android-notes.sh; adb shell dumpsys package io.github.jkusa87art.notepad | tr -d "\r" | grep -E "versionCode=200([[:space:]]|$)"; adb uninstall io.github.jkusa87art.notepad'
+          script: bash -euo pipefail -c 'test -s previous/Notepad-Android.apk; adb install previous/Notepad-Android.apk; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; adb install -r Notepad-Android.apk; adb shell am force-stop io.github.jkusa87art.notepad; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; bash tests/android-notes.sh; adb shell dumpsys package io.github.jkusa87art.notepad | tr -d "\r" | grep -E "versionCode=$(node -p "const v=require(\"./desktop/package.json\").version.split(\".\");v[0]*10000+v[1]*100+ +v[2]")([[:space:]]|$)"; adb uninstall io.github.jkusa87art.notepad'
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Notepad-Android.apk, if-no-files-found: error }
       - if: always()
