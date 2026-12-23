@@ -8,7 +8,7 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
   const LANG = I.pick(read('lang', ''), navigator.languages && navigator.languages.length ? navigator.languages : navigator.language), T = I.translator(LANG);
   const params = new URLSearchParams(location.search), sticky = params.get('note'), ring = params.get('ring'), background = !!window.PAKER_BACKGROUND;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const ICON = { pin: 'M9 3h6l-1 6 4 4H6l4-4-1-6zM12 13v8', top: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.2l1.2-6.3L3 9.6l6.3-.8z', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', sync: 'M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5', x: 'M6 6l12 12M18 6L6 18', open: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', up: 'M6 15l6-6 6 6M6 4h12' };
+  const ICON = { mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7', play: 'M8 5l11 7-11 7z', save: 'M12 4v11M7 11l5 5 5-5M5 20h14', pin: 'M9 3h6l-1 6 4 4H6l4-4-1-6zM12 13v8', top: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.2l1.2-6.3L3 9.6l6.3-.8z', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', sync: 'M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5', x: 'M6 6l12 12M18 6L6 18', open: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', up: 'M6 15l6-6 6 6M6 4h12' };
   function btn(icon, title, fn, cls) {
     const b = el('button', 'ib' + (cls ? ' ' + cls : '')); b.type = 'button'; b.title = title; b.setAttribute('aria-label', title);
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON[icon] + '"/></svg>'; b.onclick = (e) => { e.stopPropagation(); fn(b); }; return b;
@@ -174,12 +174,14 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
 
   /* ====================== edycja ====================== */
   const local = (t) => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  let voice = null;
   function edit(id, fresh) {
     const get = () => byId(id); if (!get()) return;
-    const m = modal(() => { listeners = listeners.filter((f) => f !== outside); const n = get(); if (n && !n.title && !n.body && !P.items(n).length && !n.due) put([{ id: n.id, u: Date.now() + 1, del: 1 }]); tell(); });
+    const m = modal(() => { listeners = listeners.filter((f) => f !== outside); if (recs) recs.stop(); const n = get(); if (n && !n.title && !n.body && !P.items(n).length && !P.recs(n).length && !n.due) put([{ id: n.id, u: Date.now() + 1, del: 1 }]); tell(); });
     const b = m.box, paint = () => { const n = get(); if (n) b.dataset.color = n.color; };
     const head = el('div', 'nh'), title = el('input', 'ntitle'); title.type = 'text'; title.maxLength = 200; title.placeholder = T('Tytuł'); title.setAttribute('aria-label', T('Tytuł')); title.value = get().title; title.oninput = () => change(get(), { title: title.value });
     head.append(title, btn('x', T('Zamknij'), m.close)); b.append(head);
+    const recs = voice ? voice.block(get, () => { if (area && get()) { area.value = get().body; area.scrollTop = area.scrollHeight; } }) : null; if (recs) b.append(recs.root);
     const mid = el('div', 'nmid'); b.append(mid); let list = null, area = null;
     function body() {
       mid.replaceChildren(); list = area = null;
@@ -202,10 +204,10 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
     const label = () => { kind.textContent = get().list ? T('Zmień na tekst') : T('Zmień na listę'); };
     const colors = el('div', 'ncolors'); P.COLORS.forEach((c, k) => { const x = el('button', 'ncol'); x.type = 'button'; x.dataset.color = c; x.title = T('Kolor {n}', { n: k + 1 }); x.setAttribute('aria-label', x.title); x.onclick = () => { change(get(), { color: c }); paint(); mark(); }; colors.append(x); });
     const mark = () => colors.childNodes.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.color === get().color)));
-    foot.append(kind, colors, el('span', 'sp'), btn('share', T('Kopiuj'), () => { copy(P.asText(get())); toast(T('Skopiowano')); }), btn('del', T('Usuń'), () => { const n = get(); m.close(); if (byId(n.id)) remove(n); }));
+    foot.append(kind, colors, el('span', 'sp'), ...(voice && voice.canAdd ? [btn('mic', T('Dopisz głosem'), () => voice.add(get, () => outside()))] : []), btn('share', T('Kopiuj'), () => { copy(P.asText(get())); toast(T('Skopiowano')); }), btn('del', T('Usuń'), () => { const n = get(); m.close(); if (byId(n.id)) remove(n); }));
     if (desktop) foot.append(word(pins[id] ? T('Odepnij od pulpitu') : T('Przypnij do pulpitu'), (e) => { pin(id, !pins[id]).then(() => { e.target.textContent = pins[id] ? T('Odepnij od pulpitu') : T('Przypnij do pulpitu'); }); }, 'pri'));
     b.append(rem, foot); body(); reminder(); label(); paint(); mark();
-    const outside = () => { const n = get(); if (!n) { m.close(); return; } if (document.activeElement !== title) title.value = n.title; if (!!list !== n.list) body(); else if (list) list.draw(); else if (document.activeElement !== area) area.value = n.body; paint(); };
+    const outside = () => { const n = get(); if (!n) { m.close(); return; } if (recs) recs.draw(); if (document.activeElement !== title) title.value = n.title; if (!!list !== n.list) body(); else if (list) list.draw(); else if (document.activeElement !== area) area.value = n.body; paint(); };
     listeners.push(outside);
     (fresh ? title : list ? list.add : area).focus();
   }
@@ -219,11 +221,12 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
     const make = (o) => { const n = P.create(Object.assign({ color: P.COLORS[P.alive(notes).length % P.COLORS.length] }, o)); put([n]); edit(n.id, true); };
     const chips = el('div', 'chips'); for (const [k, t] of [['all', 'Wszystkie'], ['list', 'Listy'], ['due', 'Przypomnienia']]) { const c = el('button', 'chip', T(t)); c.type = 'button'; c.onclick = () => { kind = k; draw(); }; c.dataset.k = k; chips.append(c); }
     const sb = btn('sync', T('Synchronizacja'), () => { const m = modal(() => stop()); const h = el('div', 'nh'); h.append(el('b', '', T('Synchronizacja')), btn('x', T('Zamknij'), () => m.close())); const p = el('div'); m.box.append(h, p); const stop = syncPanel(p); });
+    if (voice && voice.any) { const v = word('', () => voice.talk(), 'pri vsay'); v.append(btn('mic', '', () => voice.talk()).firstChild, T('Powiedz')); bar.append(v); }
     bar.append(word('+ ' + T('Nowa notatka'), () => make({}), 'pri'), word('+ ' + T('Nowa lista'), () => make({ list: true })), search, chips); if (canSync) bar.append(sb);
     const grid = el('div', 'ngrid'), line = el('div', 'nstate'); root.append(bar, grid, line);
     function card(n) {
       const c = el('article', 'ncard'); c.dataset.color = n.color; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', P.label(n) || T('Bez tytułu')); c.onclick = () => edit(n.id); c.onkeydown = (e) => { if (e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); edit(n.id); } };
-      if (n.title) c.append(el('b', 'nt', n.title)); if (n.list) c.append(checklist(() => byId(n.id), { max: 8 }).root); else if (n.body) c.append(el('div', 'nb', n.body.slice(0, 600))); if (n.due) c.append(due(n));
+      if (n.title) c.append(el('b', 'nt', n.title)); if (n.list) c.append(checklist(() => byId(n.id), { max: 8 }).root); else if (n.body) c.append(el('div', 'nb', n.body.slice(0, 600))); if (n.due) c.append(due(n)); if (P.recs(n).length) c.append(el('span', 'ndue', '🎤 ' + window.PakerVoice.clock(P.recs(n).reduce((s, r) => s + r.d, 0))));
       const a = el('div', 'nact'); a.append(btn('top', T('Trzymaj na górze listy'), () => change(n, { top: !n.top }), n.top ? 'on' : '')); if (desktop) a.append(btn('pin', pins[n.id] ? T('Odepnij od pulpitu') : T('Przypnij do pulpitu'), () => pin(n.id, !pins[n.id]), pins[n.id] ? 'on' : '')); a.append(btn('del', T('Usuń'), () => remove(n))); c.append(a); return c;
     }
     let last = '';
@@ -252,7 +255,9 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
     listeners.push(draw); draw();
   }
 
-  window.PakerNotesView = { modals: open, board, edit, syncPanel, T, el, word };
+  if (window.PakerVoiceUI && !sticky && !ring) voice = window.PakerVoiceUI({ el, btn, word, modal, toast, T, LANG, P, change, byId, put, edit, read, write, notes: () => notes });
+  window.pakerSpeak = () => { if (window.pakerMode) window.pakerMode('notes'); if (voice && !open.length) voice.talk('note'); }; // skrót „Powiedz notatkę” pod ikoną programu
+  window.PakerNotesView = { voice, modals: open, board, edit, syncPanel, T, el, word };
   window.pakerOpenNote = (id) => { if (window.pakerMode) window.pakerMode('notes'); if (byId(id) && !open.length) edit(id); };
   async function init() {
     document.documentElement.lang = LANG;
@@ -269,7 +274,7 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
     if (sticky) { stickyView(); return; }
     if (ring) { document.body.className = 'sticky ring'; const b = el('div', 'nstick'); document.body.append(b); const n = byId(ring); if (n) { b.dataset.color = n.color; b.append(ringView(n, () => window.close())); } return; }
     alarms(); tick(); if (sync && syncState.on) syncNow();
-    if (window.pakerReady) window.pakerReady(); if (android && android.startNote) { const id = android.startNote(); if (id) window.pakerOpenNote(id); }
+    if (window.pakerReady) window.pakerReady(); if (voice) voice.sweep(); if (android && android.startVoice && android.startVoice()) window.pakerSpeak(); if (android && android.startNote) { const id = android.startNote(); if (id) window.pakerOpenNote(id); }
   }
   window.PakerNotesView.ready = init();
 })();

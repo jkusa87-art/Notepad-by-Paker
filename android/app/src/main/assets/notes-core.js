@@ -17,13 +17,16 @@
     if (!i || !isId(i.id)) return null;
     return i.del ? { id: i.id, u: time(i.u), del: 1 } : { id: i.id, t: str(i.t, 500), done: !!i.done, u: time(i.u) };
   }
+  /* nagrania: tu tylko opis (długość w sekundach); sam dźwięk zostaje na urządzeniu, na którym powstał */
+  function cleanRec(r) { return !r || !isId(r.id) ? null : r.del ? { id: r.id, u: time(r.u), del: 1 } : { id: r.id, d: Number.isFinite(r.d) && r.d > 0 && r.d < 1e6 ? r.d : 0, u: time(r.u) }; }
   function clean(n) {
     if (!n || !isId(n.id)) return null;
     if (n.del) return { id: n.id, u: time(n.u), del: 1 };
     const seen = new Set(), items = [];
     for (const i of Array.isArray(n.items) ? n.items.slice(0, 2000) : []) { const c = cleanItem(i); if (c && !seen.has(c.id)) { seen.add(c.id); items.push(c); } }
+    const recs = new Map(); for (const r of Array.isArray(n.recs) ? n.recs.slice(0, 200) : []) { const c = cleanRec(r); if (c && !recs.has(c.id)) recs.set(c.id, c); }
     return { id: n.id, title: str(n.title, 200), body: str(n.body, 200000), list: !!n.list, items, color: COLORS.includes(n.color) ? n.color : 'yellow', top: !!n.top,
-      due: time(n.due), rep: REPEATS.includes(n.rep) ? n.rep : '', dom: n.dom >= 1 && n.dom <= 31 ? n.dom | 0 : 0, c: time(n.c), u: time(n.u) };
+      due: time(n.due), rep: REPEATS.includes(n.rep) ? n.rep : '', dom: n.dom >= 1 && n.dom <= 31 ? n.dom | 0 : 0, c: time(n.c), u: time(n.u), ...(recs.size ? { recs: [...recs.values()] } : {}) };
   }
   function create(o, now) { now = now || Date.now(); return clean(Object.assign({ id: uid(), c: now, u: now }, o)); }
   const item = (t, now) => ({ id: uid(), t: String(t || ''), done: false, u: now || Date.now() });
@@ -36,7 +39,10 @@
     const other = new Map(l.items.map((i) => [i.id, i])), items = [];
     for (const i of w.items) { const o = other.get(i.id); items.push(o ? newer(i, o) : i); other.delete(i.id); }
     for (const i of other.values()) items.push(i);
-    return Object.assign({}, w, { items });
+    const was = new Map((l.recs || []).map((r) => [r.id, r])), recs = []; // starsza wersja programu nie zna nagrań i je pomija – tu wracają
+    for (const r of w.recs || []) { const o = was.get(r.id); recs.push(o ? newer(r, o) : r); was.delete(r.id); }
+    for (const r of was.values()) recs.push(r);
+    return Object.assign({}, w, { items }, recs.length ? { recs } : {});
   }
   function merge(a, b) {
     const m = new Map();
@@ -44,6 +50,7 @@
     return [...m.values()].sort((x, y) => (x.id < y.id ? -1 : 1));
   }
   const alive = (list) => list.filter((n) => !n.del);
+  const recs = (n) => (n.recs || []).filter((r) => !r.del);
   const items = (n) => n.items.filter((i) => !i.del);
   function sorted(list) { return alive(list).sort((a, b) => (b.top - a.top) || (b.c - a.c) || (a.id < b.id ? -1 : 1)); }
   function matches(n, q, kind, lang) {
@@ -77,5 +84,5 @@
   const asText = (n) => [n.title, n.list ? items(n).map((i) => (i.done ? '[x] ' : '[ ] ') + i.t).join('\n') : n.body].filter(Boolean).join('\n\n');
   function toList(n, now) { return Object.assign({}, n, { list: true, body: '', items: n.items.concat(n.body.split('\n').map((s) => s.replace(/^\s*(?:[-*•]|\[[ xX]?\])\s*/, '').trim()).filter(Boolean).map((t) => item(t, now))) }); }
   function toText(n, now) { return Object.assign({}, n, { list: false, body: items(n).map((i) => i.t).join('\n'), items: n.items.map((i) => (i.del ? i : { id: i.id, u: now, del: 1 })) }); }
-  return { COLORS, REPEATS, DAY, uid, clean, create, item, merge, mergeNote, alive, items, sorted, matches, next, nextAfter, upcoming, label, summary, asText, toList, toText };
+  return { COLORS, REPEATS, DAY, uid, clean, create, item, merge, mergeNote, alive, items, recs, sorted, matches, next, nextAfter, upcoming, label, summary, asText, toList, toText };
 });

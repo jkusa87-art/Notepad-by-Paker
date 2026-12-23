@@ -6,4 +6,9 @@
     <string name="share_failed">Nie udało się udostępnić</string>
     <string name="no_app">Brak aplikacji, która otworzy ten adres</string>
     <string name="reminders">Przypomnienia</string>
+    <string name="voice">Notatki głosowe</string>
+    <string name="voice_recording">Trwa nagrywanie</string>
+    <string name="voice_download">Pobieram rozpoznawanie mowy</string>
+    <string name="voice_text">Zamieniam mowę na tekst</string>
+    <string name="voice_speak">Powiedz notatkę</string>
 </resources>

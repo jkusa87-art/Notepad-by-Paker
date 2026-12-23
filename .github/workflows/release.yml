@@ -52,6 +52,7 @@ jobs:
           git diff --exit-code -- web desktop/app android/app/src/main/assets
           node tests/test.js
           node tests/notes.cjs
+          node tests/voice.cjs
           node tests/release.cjs
           for f in shared/*.js web/*.js desktop/*.js; do node --check "$f"; done
   desktop-linux:
@@ -90,6 +91,8 @@ jobs:
         run: |
           npm install
           npm run dist:win -- --publish never
+      - name: Rozpoznawanie mowy w zbudowanym programie
+        run: node tests/silnik.cjs desktop/dist/win-unpacked/resources
       - name: Karteczki na pulpicie, przypomnienia i „Pokaż pulpit”
         working-directory: desktop
         shell: pwsh
@@ -181,6 +184,8 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: node tools/google-config.cjs && ./sync.sh
+      - name: Silnik mowy (sprawdzona suma)
+        run: ./tools/silnik.sh
       - name: Build APK
         working-directory: android
         run: gradle assembleRelease --no-daemon

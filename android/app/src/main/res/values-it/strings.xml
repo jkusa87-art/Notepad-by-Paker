@@ -6,4 +6,9 @@
     <string name="share_failed">Impossibile condividere</string>
     <string name="no_app">Nessuna app può aprire questo indirizzo</string>
     <string name="reminders">Promemoria</string>
+    <string name="voice">Note vocali</string>
+    <string name="voice_recording">Registrazione in corso</string>
+    <string name="voice_download">Scaricamento del riconoscimento vocale</string>
+    <string name="voice_text">Conversione della voce in testo</string>
+    <string name="voice_speak">Detta una nota</string>
 </resources>

@@ -6,4 +6,9 @@
     <string name="share_failed">Sdílení se nezdařilo</string>
     <string name="no_app">Žádná aplikace tuto adresu neotevře</string>
     <string name="reminders">Připomínky</string>
+    <string name="voice">Hlasové poznámky</string>
+    <string name="voice_recording">Probíhá nahrávání</string>
+    <string name="voice_download">Stahuji rozpoznávání řeči</string>
+    <string name="voice_text">Převádím řeč na text</string>
+    <string name="voice_speak">Nadiktovat poznámku</string>
 </resources>

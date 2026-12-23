@@ -3,6 +3,12 @@ contextBridge.exposeInMainWorld('paker', {
   open: (o) => ipcRenderer.invoke('open', o),
   saveAs: (name, data) => ipcRenderer.invoke('saveAs', name, data),
   write: (token, data) => ipcRenderer.invoke('write', token, data),
+  voice: {
+    state: () => ipcRenderer.invoke('voice:state'), download: () => ipcRenderer.invoke('voice:download'), cancel: () => ipcRenderer.invoke('voice:cancel'), drop: () => ipcRenderer.invoke('voice:drop'),
+    begin: (id) => ipcRenderer.invoke('voice:begin', id), append: (id, buf) => ipcRenderer.invoke('voice:append', id, new Uint8Array(buf)), end: (id) => ipcRenderer.invoke('voice:end', id),
+    length: (id) => ipcRenderer.invoke('voice:length', id), url: (id) => ipcRenderer.invoke('voice:url', id), remove: (id) => ipcRenderer.invoke('voice:remove', id), sweep: (ids) => ipcRenderer.invoke('voice:sweep', ids), save: (id, name) => ipcRenderer.invoke('voice:save', id, name),
+    run: (id, people) => ipcRenderer.invoke('voice:run', id, people), onEvent: (fn) => { ipcRenderer.on('voice:event', (e, x) => fn(x)); },
+  },
   notes: {
     all: () => ipcRenderer.invoke('notes:all', document.documentElement.lang),
     put: (list) => ipcRenderer.invoke('notes:put', list),

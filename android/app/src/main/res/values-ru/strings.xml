@@ -6,4 +6,9 @@
     <string name="share_failed">Не удалось поделиться</string>
     <string name="no_app">Нет приложения, открывающего этот адрес</string>
     <string name="reminders">Напоминания</string>
+    <string name="voice">Голосовые заметки</string>
+    <string name="voice_recording">Идёт запись</string>
+    <string name="voice_download">Загружаю распознавание речи</string>
+    <string name="voice_text">Преобразую речь в текст</string>
+    <string name="voice_speak">Надиктовать заметку</string>
 </resources>

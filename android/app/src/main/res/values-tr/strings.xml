@@ -6,4 +6,9 @@
     <string name="share_failed">Paylaşılamadı</string>
     <string name="no_app">Bu adresi açacak uygulama yok</string>
     <string name="reminders">Hatırlatıcılar</string>
+    <string name="voice">Sesli notlar</string>
+    <string name="voice_recording">Kayıt sürüyor</string>
+    <string name="voice_download">Konuşma tanıma indiriliyor</string>
+    <string name="voice_text">Konuşma metne çevriliyor</string>
+    <string name="voice_speak">Sesli not söyle</string>
 </resources>

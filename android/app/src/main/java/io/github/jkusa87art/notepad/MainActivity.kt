@@ -42,9 +42,12 @@ class MainActivity : Activity() {
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var noteToOpen: String? = null
     private lateinit var bridge: Bridge
+    private lateinit var voice: Voice
+    private var speakNow = false
 
     private companion object {
         const val REQ_FILE = 12
+        const val SPEAK = "io.github.jkusa87art.notepad.SPEAK"
         const val HOST = "appassets.androidplatform.net"
         const val APP_URL = "https://$HOST/assets/index.html"
         const val MAX_BASE64 = 45 * 1024 * 1024
@@ -126,6 +129,8 @@ class MainActivity : Activity() {
         }
 
         noteToOpen = noteOf(intent)
+        speakNow = savedInstanceState == null && intent?.action == SPEAK
+        voice = Voice(this) { js -> if (!isDestroyed) web.evaluateJavascript(js, null) }
         bridge = Bridge()
         web.addJavascriptInterface(bridge, "PakerAndroid")
         web.loadUrl(APP_URL)
@@ -136,8 +141,14 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.action == SPEAK) { web.evaluateJavascript("window.pakerSpeak && window.pakerSpeak()", null); return }
         val id = noteOf(intent) ?: return
         web.evaluateJavascript("window.pakerOpenNote && window.pakerOpenNote('$id')", null)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == Voice.REQ_MIC) voice.permission()
     }
 
     override fun onStart() { super.onStart(); BackgroundSync.screenOpen = true }
@@ -173,6 +184,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         fileCb?.onReceiveValue(null)
         fileCb = null
+        voice.destroy()
         bridge.stop()
         web.removeJavascriptInterface("PakerAndroid")
         web.destroy()
@@ -212,6 +224,41 @@ class MainActivity : Activity() {
     inner class Bridge : NotesBridge(this@MainActivity, { if (isDestroyed) null else web }) {
         @JavascriptInterface
         fun askNotifications() { runOnUiThread { Reminders.ask(this@MainActivity) } }
+
+        /* Notatki głosowe – działa tylko w oknie programu, nie w cichej synchronizacji. */
+        @JavascriptInterface fun voice() = true
+        @JavascriptInterface fun startVoice(): Boolean { val v = speakNow; speakNow = false; return v }
+        @JavascriptInterface fun engine() = voice.engineOk()
+        @JavascriptInterface fun speech() = voice.speechOk()
+        @JavascriptInterface fun speechStart(lang: String) = voice.speechStart(lang)
+        @JavascriptInterface fun speechStop() = voice.speechStop()
+        @JavascriptInterface fun recStart(id: String) = voice.recStart(id)
+        @JavascriptInterface fun recStop() = voice.recStop()
+        @JavascriptInterface fun recLength(id: String) = voice.recLength(id)
+        @JavascriptInterface fun recRemove(id: String) = voice.recRemove(id)
+        @JavascriptInterface fun recSweep(ids: String) = voice.recSweep(ids)
+        @JavascriptInterface fun recPlay(id: String, at: Int) = voice.recPlay(id, at)
+        @JavascriptInterface fun recPause() = voice.recPause()
+        @JavascriptInterface fun recSeek(ms: Int) = voice.recSeek(ms)
+        @JavascriptInterface fun recPos() = voice.recPos()
+        @JavascriptInterface fun modelState() = voice.modelState()
+        @JavascriptInterface fun modelDownload() = voice.modelDownload()
+        @JavascriptInterface fun modelCancel() = Models.cancel()
+        @JavascriptInterface fun modelDrop() = voice.modelDrop()
+        @JavascriptInterface fun voiceRun(id: String, people: Int) = voice.run(id, people)
+        @JavascriptInterface
+        fun recShare(id: String, name: String) {
+            if (!id.matches(Regex("[A-Za-z0-9-]{1,40}")) || !name.matches(Regex("[^\\\\/:*?\"<>|\\x00-\\x1f]{1,80}\\.wav"))) return
+            Thread {
+                try {
+                    val dir = File(cacheDir, "share"); dir.mkdirs(); dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 86400000 }?.forEach { it.delete() }
+                    val f = File(dir, name); Wav.file(this@MainActivity, id).copyTo(f, true)
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f)
+                    val i = Intent(Intent.ACTION_SEND).apply { type = "audio/wav"; putExtra(Intent.EXTRA_STREAM, uri); clipData = ClipData.newRawUri(name, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                    runOnUiThread { startActivity(Intent.createChooser(i, tr(R.string.share_title))) }
+                } catch (e: Exception) { toast(tr(R.string.share_failed)) }
+            }.start()
+        }
 
         /** Notatka, z której powiadomienia otwarto program (raz). */
         @JavascriptInterface

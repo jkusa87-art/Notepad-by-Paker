@@ -6,6 +6,11 @@ for (const m of [P.merge([phone], [laptop])[0], P.merge([laptop], [phone])[0]]) 
 assert.deepEqual(P.merge([phone], [laptop]), P.merge([laptop], [phone]));
 const gone = { id: base.id, u: t + 20, del: 1 }; assert.equal(P.alive(P.merge([gone], [laptop])).length, 0);
 assert.equal(P.merge([{ id: '../x' }, null, 5], []).length, 0);
+{ // nagrania: opis przeżywa zmianę zrobioną w starszej wersji programu, a usunięcie wygrywa
+  const n = P.create({ title: 'Wywiad', recs: [{ id: 'r1', d: 12.5, u: t }] }, t), old = Object.assign({}, n, { title: 'Wywiad 2', u: t + 5 }); delete old.recs;
+  assert.equal(P.merge([n], [old])[0].title, 'Wywiad 2'); assert.equal(P.recs(P.merge([n], [old])[0])[0].d, 12.5);
+  const gone = Object.assign({}, n, { u: t + 6, recs: [{ id: 'r1', u: t + 6, del: 1 }] }); assert.equal(P.recs(P.merge([gone], [n])[0]).length, 0); assert.equal(P.recs(P.merge([n], [gone])[0]).length, 0); assert(!('recs' in P.create({}, t)));
+}
 const d = (...a) => new Date(...a).getTime();
 assert.equal(P.next(d(2027, 0, 31, 8), 'month', 31), d(2027, 1, 28, 8)); assert.equal(P.next(d(2027, 1, 28, 8), 'month', 31), d(2027, 2, 31, 8));
 assert.equal(P.nextAfter({ due: d(2027, 0, 1, 8), rep: 'day', dom: 1 }, d(2027, 0, 10, 9)), d(2027, 0, 11, 8));

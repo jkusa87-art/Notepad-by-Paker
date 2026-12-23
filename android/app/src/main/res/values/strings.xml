@@ -6,4 +6,9 @@
     <string name="share_failed">Could not share</string>
     <string name="no_app">No app can open this address</string>
     <string name="reminders">Reminders</string>
+    <string name="voice">Voice notes</string>
+    <string name="voice_recording">Recording in progress</string>
+    <string name="voice_download">Downloading speech recognition</string>
+    <string name="voice_text">Turning speech into text</string>
+    <string name="voice_speak">Speak a note</string>
 </resources>

@@ -1,6 +1,6 @@
 {
   "name": "notepad-by-paker",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Notepad by Paker — writes down every thought",
   "main": "main.js",
   "author": "PakerSoft (https://pakersoft.com)",
@@ -22,6 +22,8 @@
       "main.js",
       "notes.js",
       "desk.js",
+      "voice.js",
+      "voice-worker.js",
       "preload.js",
       "app/**/*",
       "build/icon.png",
@@ -42,11 +44,15 @@
       "artifactName": "Notepad-Linux.${ext}"
     },
     "asarUnpack": [
-      "node_modules/koffi/**"
+      "node_modules/koffi/**",
+      "node_modules/sherpa-onnx-*/**",
+      "voice-worker.js",
+      "app/voice-core.js"
     ],
     "npmRebuild": false
   },
   "dependencies": {
-    "koffi": "^2.16.4"
+    "koffi": "^2.16.4",
+    "sherpa-onnx-node": "2.0.4"
   }
 }

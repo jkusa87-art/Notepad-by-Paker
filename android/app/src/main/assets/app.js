@@ -112,7 +112,7 @@
   V.ready.then(() => { if (!boardReady) { boardReady = true; V.board($('#pNotes')); } }, () => {});
   window.pakerBack = () => { if (V.modals.length) { V.modals[V.modals.length - 1].close(); return true; } return false; };
   if (desktop || (android && window.PakerSync.ready)) window.PakerProgramSettings = { mount(root) {
-    root.classList.add('nset'); const h = V.el('b', '', T('Synchronizacja')), p = V.el('div'); if (window.PakerSync.ready && (desktop || android)) root.append(h, p); const stop = V.syncPanel(p);
+    root.classList.add('nset'); const h = V.el('b', '', T('Synchronizacja')), p = V.el('div'); if (window.PakerSync.ready && (desktop || android)) root.append(h, p); const stopSync = V.syncPanel(p), stopVoice = V.voice ? V.voice.settings(root) : () => {}, stop = () => { stopSync(); stopVoice(); };
     if (desktop && window.paker.notes) window.paker.notes.options().then((o) => {
       const box = V.el('div'); for (const [k, text] of [['startup', 'Uruchamiaj z systemem, żeby działały karteczki i przypomnienia'], ['tray', 'Po zamknięciu okna działaj dalej przy zegarze']]) {
         const l = V.el('label', 'chk'), c = V.el('input'); c.type = 'checkbox'; c.checked = !!o[k]; c.onchange = () => window.paker.notes.options({ [k]: c.checked }); l.append(c, ' ' + T(text)); box.append(l);

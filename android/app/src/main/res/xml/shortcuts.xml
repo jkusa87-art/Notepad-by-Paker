@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="speak" android:enabled="true" android:icon="@drawable/ic_mic_shortcut" android:shortcutShortLabel="@string/voice_speak">
+        <intent android:action="io.github.jkusa87art.notepad.SPEAK" android:targetPackage="io.github.jkusa87art.notepad" android:targetClass="io.github.jkusa87art.notepad.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { pathToFileURL } = require('url');
 
 const APP_URL = pathToFileURL(path.join(__dirname, 'app', 'index.html')).href;
-let win = null, notes = null;
+let win = null, notes = null, voice = null;
 const trusted = e => win && !win.isDestroyed() && e.sender === win.webContents && e.senderFrame === win.webContents.mainFrame && e.senderFrame.url === APP_URL;
 const trustedWC = wc => win && !win.isDestroyed() && wc === win.webContents && wc.getURL() === APP_URL;
 
@@ -89,8 +89,11 @@ else {
   });
 
   app.whenReady().then(() => {
-    session.defaultSession.setPermissionRequestHandler((wc, permission, cb, details) => { cb(false) });
-    session.defaultSession.setPermissionCheckHandler((wc, permission, origin, details) => { return false; });
+    // tylko mikrofon i tylko dla głównego okna programu
+    const mic = (wc, permission, d) => trustedWC(wc) && permission === 'media' && (d.mediaTypes ? d.mediaTypes.every(t => t === 'audio') && d.mediaTypes.length > 0 : d.mediaType === 'audio');
+    session.defaultSession.setPermissionRequestHandler((wc, permission, cb, details) => cb(mic(wc, permission, details || {})));
+    session.defaultSession.setPermissionCheckHandler((wc, permission, origin, details) => mic(wc, permission, details || {}));
+    voice = require('./voice.js')(trusted, () => win);
     notes = require('./notes.js')(() => win, openMain);
     // start razem z systemem: tylko karteczki, przypomnienia i ikona przy zegarze
     if (!(process.argv.includes('--tray') && notes.staying())) createWindow();
@@ -98,4 +101,4 @@ else {
   app.on('window-all-closed', () => { if (!notes || !notes.staying()) app.quit(); });
 }
 
-module.exports = { notes: () => notes, win: () => win, openMain }; // dla testów
+module.exports = { voice: () => voice, notes: () => notes, win: () => win, openMain }; // dla testów

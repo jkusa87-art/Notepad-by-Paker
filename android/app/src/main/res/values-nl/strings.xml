@@ -6,4 +6,9 @@
     <string name="share_failed">Delen mislukt</string>
     <string name="no_app">Geen app kan dit adres openen</string>
     <string name="reminders">Herinneringen</string>
+    <string name="voice">Spraaknotities</string>
+    <string name="voice_recording">Bezig met opnemen</string>
+    <string name="voice_download">Spraakherkenning downloaden</string>
+    <string name="voice_text">Spraak omzetten in tekst</string>
+    <string name="voice_speak">Notitie inspreken</string>
 </resources>

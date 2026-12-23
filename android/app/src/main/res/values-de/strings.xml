@@ -6,4 +6,9 @@
     <string name="share_failed">Teilen fehlgeschlagen</string>
     <string name="no_app">Keine App kann diese Adresse öffnen</string>
     <string name="reminders">Erinnerungen</string>
+    <string name="voice">Sprachnotizen</string>
+    <string name="voice_recording">Aufnahme läuft</string>
+    <string name="voice_download">Spracherkennung wird geladen</string>
+    <string name="voice_text">Sprache wird in Text umgewandelt</string>
+    <string name="voice_speak">Notiz sprechen</string>
 </resources>

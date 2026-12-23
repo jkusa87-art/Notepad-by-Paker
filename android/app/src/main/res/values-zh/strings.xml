@@ -6,4 +6,9 @@
     <string name="share_failed">分享失败</string>
     <string name="no_app">没有可打开此地址的应用</string>
     <string name="reminders">提醒</string>
+    <string name="voice">语音笔记</string>
+    <string name="voice_recording">正在录音</string>
+    <string name="voice_download">正在下载语音识别</string>
+    <string name="voice_text">正在将语音转为文字</string>
+    <string name="voice_speak">说出笔记</string>
 </resources>
