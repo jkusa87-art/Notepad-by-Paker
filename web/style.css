@@ -219,3 +219,25 @@ body.sticky{background:transparent;color:#1d2433}
 .vmodel{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;padding:8px}.vmodel p{margin:0}.vmodel progress,.vrec progress{width:100%;max-width:320px}
 .vrecs{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}.vrecs>.btn{align-self:flex-start}.vrecs[hidden]{display:none}.vrec{border:1px solid #7f7f7f55;border-radius:10px;padding:6px 8px}.vrec .nrow{align-items:center;flex-wrap:nowrap;margin:0}.vrec .nrow+.nrow{margin-top:6px;flex-wrap:wrap}.vrec input[type=range]{flex:1;min-width:60px;padding:0}.vt{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}.vrec .go path{fill:currentColor}
 .vnames{display:grid;gap:8px;margin:8px 0}.vnames label{display:grid;gap:2px}
+/* >>> telefon trzymany bokiem – standard Paker, wspolne/poziom.py */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  header { height: 44px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; padding-left: 10px !important; flex-wrap: nowrap !important; gap: 9px; align-items: center; }
+  header img.logo { width: 30px !important; height: 30px !important; flex: none; }
+  header h1 { font-size: 15px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header small, header .brand p { font-size: 11px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header > div:not(.sp):not(#paker-bar) { min-width: 0; }
+  .foot { display: none !important; }
+
+  header > div:not(.sp):not(#paker-bar) { max-width: 240px; }
+  header + .tabsbar { position: fixed !important; z-index: 40; top: 0; right: 60px; max-width: calc(100vw - 362px); height: 44px; padding: 0 !important; margin: 0; border: 0 !important; background: none !important; display: flex; flex-wrap: nowrap !important; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  html:has(#paker-fav) header + .tabsbar { right: 104px; max-width: calc(100vw - 406px); }
+  header + .tabsbar > * { flex: none; white-space: nowrap; }
+  header + .tabsbar .mtab { height: 34px; padding: 0 11px !important; margin: 0 !important; border-radius: 8px !important; border: 1px solid transparent !important; }
+  header + .tabsbar .mtab.on { background: var(--panel2, var(--card2, rgba(128,128,128,.18))) !important; border-color: var(--line, transparent) !important; }
+  header + .tabsbar .mtab::after, header + .tabsbar .mtab::before { display: none !important; }
+  #pNotes:not([hidden]):has(> .nbar):has(> .ngrid) { display: grid !important; grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } #pNotes > .nbar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; padding: 10px; border-bottom: 0; border-right: 1px solid var(--line); overflow: auto; } #pNotes > .nbar > * { flex: none !important; width: auto !important; min-width: 0; } #pNotes > .nbar .vsay { justify-content: center; } #pNotes .chips { flex-wrap: wrap; }
+  #pText:not([hidden]) { display: grid !important; grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  #pText > .bar { grid-row: 1 / 4; flex-direction: row; align-content: flex-start; overflow: auto; border-right: 1px solid var(--line); border-bottom: 0; padding: 8px; gap: 6px; } #pText > .bar .vsep { display: none; } #pText > .bar .btn { padding: 6px 9px; }
+  #pText > :not(.bar) { grid-column: 2; min-width: 0; } #pText > .status { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+}
+/* <<< telefon trzymany bokiem */
