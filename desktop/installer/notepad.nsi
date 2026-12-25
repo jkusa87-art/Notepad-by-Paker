@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Notepad by Paker"
 !define EXE "Notepad by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.3.9"
+  !define VERSION "0.3.10"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
