@@ -1,5 +1,5 @@
-## 0.3.11
+## 0.3.12
 
-Nowy przycisk „Jak to działa”: krótkie instrukcje na ekranach programu, do przeczytania albo obejrzenia (notatki, listy, przypomnienia, karteczki na pulpicie, edytor i mówienie).
+Na telewizorze klawiatura ekranowa otwiera się dopiero po naciśnięciu OK na polu tekstowym, a zaznaczenie zaczyna się od treści, nie od górnej belki.
 
-New “How it works” button: short guides on the app’s own screens, to read or watch (notes, lists, reminders, desktop notes, the editor and speaking).
+On a TV the on-screen keyboard opens only after pressing OK on a text field, and the selection starts with the content instead of the top bar.
