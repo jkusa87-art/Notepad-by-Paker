@@ -50,7 +50,7 @@
     <div class="sp"></div>
     <select id="lang" style="width:auto" aria-label="${T('Język')}">${Object.keys(I.NAMES).map((c) => `<option value="${c}"${c === LANG ? ' selected' : ''}>${I.NAMES[c]}</option>`).join('')}</select>
   </header>
-  <div class="tabsbar" role="tablist"><button class="mtab" id="mNotes" role="tab">${T('Notatki')}</button><button class="mtab" id="mText" role="tab">${T('Edytor tekstu')}</button></div>
+  <div class="tabsbar" role="tablist"><button class="mtab" id="mNotes" role="tab">${T('Notatki')}</button><button class="mtab" id="mText" role="tab">${T('Edytor tekstu')}</button><button class="mtab" id="howTo" type="button">${T('Jak to działa')}</button></div>
   <section id="pNotes" class="pnotes" role="tabpanel"></section>
   <section id="pText" class="ptext" role="tabpanel">
   <div class="bar" role="toolbar">
@@ -396,4 +396,16 @@
   restore(); applySettings(); show(cur);
   // pierwsze uruchomienie: telefon zaczyna od notatek, komputer od edytora, chyba że nic w nim nie ma
   setMode(['notes', 'text'].includes(store.get('mode', '')) ? store.get('mode', '') : android ? 'notes' : 'text');
+
+  /* ====================== instrukcja „Jak to działa” (wspólna: pakersoft.com/pomoc) ====================== */
+  $('#howTo').onclick = () => {
+    const title = T('Jak to działa');
+    if (!navigator.onLine) { toast(T('Do obejrzenia instrukcji potrzebny jest internet.')); return; }
+    const g = mode === 'text' ? 4 : 0;
+    const d = document.createElement('div'); d.className = 'guide'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<div class="gbox"><div class="ghead"><h2>${title}</h2><button class="btn sm" aria-label="${T('Zamknij')}">✕</button></div><iframe title="${title}" src="https://pakersoft.com/pomoc/?app=notepad&amp;embed=1&amp;g=${g}&amp;lang=${LANG}&amp;theme=${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'}"></iframe></div>`;
+    const key = (e) => { if (e.key === 'Escape') close(); }, close = () => { d.remove(); document.removeEventListener('keydown', key); $('#howTo').focus(); };
+    document.addEventListener('keydown', key); d.onclick = (e) => { if (e.target === d || e.target.closest('.ghead .btn')) close(); };
+    document.body.appendChild(d); $('.ghead .btn', d).focus();
+  };
 })();

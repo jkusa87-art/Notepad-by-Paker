@@ -1,5 +1,5 @@
-## 0.3.10
+## 0.3.11
 
-Obsługa pilota telewizora: strzałki przechodzą po przyciskach, pomarańczowa ramka pokazuje, gdzie jesteś, a program ma kafelek na ekranie głównym Android TV. Koperta „Prześlij uwagi” jest dokładnie na środku kółka.
+Nowy przycisk „Jak to działa”: krótkie instrukcje na ekranach programu, do przeczytania albo obejrzenia (notatki, listy, przypomnienia, karteczki na pulpicie, edytor i mówienie).
 
-TV remote support: arrows move between buttons, an orange frame shows where you are, and the app has a tile on the Android TV home screen. The “Send feedback” envelope is exactly in the middle of its circle.
+New “How it works” button: short guides on the app’s own screens, to read or watch (notes, lists, reminders, desktop notes, the editor and speaking).
