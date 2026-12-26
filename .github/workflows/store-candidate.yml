@@ -1,0 +1,51 @@
+name: Build Microsoft Store candidate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/store-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'jkusa87-art/Notepad-by-Paker' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configure existing optional synchronization
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: node tools/google-config.cjs
+      - name: Build Windows application
+        working-directory: desktop
+        run: |
+          npm install
+          npm run dist:win -- --publish never
+      - name: Run existing Windows regression tests
+        shell: pwsh
+        run: |
+          node tests/silnik.cjs desktop/dist/win-unpacked/resources
+          if ($LASTEXITCODE -ne 0) { throw 'speech engine test failed' }
+          Push-Location desktop
+          npx electron ../tests/pulpit.cjs | Out-String -Stream
+          if ($LASTEXITCODE -ne 0) { throw 'desktop notes test failed' }
+          Pop-Location
+      - name: Pack and verify unsigned MSIX candidate
+        shell: pwsh
+        run: |
+          $v = node -p "require('./desktop/package.json').version"
+          ./desktop/msix/build.ps1 -Version $v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-store-candidate
+          path: |
+            Notepad-*-Store-candidate.msix
+            Notepad-Store-SHA256SUMS.txt
+          if-no-files-found: error
