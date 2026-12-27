@@ -21,6 +21,7 @@
     "files": [
       "main.js",
       "notes.js",
+      "sync-auth-store.cjs",
       "desk.js",
       "voice.js",
       "voice-worker.js",

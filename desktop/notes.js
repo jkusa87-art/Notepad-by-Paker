@@ -34,11 +34,11 @@ module.exports = function start(getMain, openMain) {
   /* ===== synchronizacja ===== */
   let syncTimer = null;
   const authFile = 'notes-sync.json';
-  let syncData = (() => { const d = load(authFile, {}); try { if (d.enc) d.rt = safeStorage.decryptString(Buffer.from(d.enc, 'base64')); } catch (e) { d.rt = ''; } delete d.enc; return d; })();
+  const auth = require('./sync-auth-store.cjs').openAuthStore(file(authFile), safeStorage);
   const sync = Sync.make({
     http: async (method, url, headers, body) => { const r = await net.fetch(url, { method, headers, body: body || undefined, redirect: 'error', signal: AbortSignal.timeout(40000) }); return { status: r.status, text: await r.text() }; },
-    load: () => Object.assign({}, syncData),
-    save: (s) => { syncData = Object.assign({}, s); const d = Object.assign({}, s); if (d.rt) { if (!safeStorage.isEncryptionAvailable()) d.rt = s.rt; else { d.enc = safeStorage.encryptString(s.rt).toString('base64'); delete d.rt; } } save(authFile, d); },
+    load: auth.load,
+    save: auth.save,
     notes: () => notes, put: async (l) => put(l) });
   async function syncNow() { if (!sync.state().on) return; const p = sync.sync(); tell(); await p; tell(); }
   setInterval(syncNow, 60000);

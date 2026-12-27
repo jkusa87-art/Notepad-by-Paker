@@ -7,7 +7,10 @@
       ],
       "paths": [
         ".github/workflows/store-electron45-candidate.yml",
-        "desktop/package.json"
+        "desktop/package.json",
+        "desktop/notes.js",
+        "desktop/sync-auth-store.cjs",
+        "tests/store-sync-auth.test.cjs"
       ]
     }
   },
@@ -39,7 +42,7 @@
         {
           "name": "Existing functional and security regressions",
           "shell": "pwsh",
-          "run": "node tests/test.js\nif($LASTEXITCODE -ne 0){throw 'Regression failed'}"
+          "run": "node tests/test.js\nif($LASTEXITCODE -ne 0){throw 'Regression failed'}\nnode --test tests/store-sync-auth.test.cjs\nif($LASTEXITCODE -ne 0){throw 'Credential storage regression failed'}"
         },
         {
           "name": "Build exact Electron 45.8.2 unsigned Store candidate",
