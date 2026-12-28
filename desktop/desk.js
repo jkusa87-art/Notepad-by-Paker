@@ -6,7 +6,7 @@ if (process.platform === 'win32') {
     const k = require('koffi'), u = k.load('user32.dll');
     api = {
       find: u.func('intptr_t __stdcall FindWindowW(str16 cls, str16 name)'),
-      own: u.func('intptr_t __stdcall SetWindowLongPtrW(intptr_t hwnd, int index, intptr_t value)'),
+      own: u.func('intptr_t __stdcall ' + (process.arch === 'ia32' ? 'SetWindowLongW' : 'SetWindowLongPtrW') + '(intptr_t hwnd, int index, intptr_t value)'),
       place: u.func('bool __stdcall SetWindowPos(intptr_t hwnd, intptr_t after, int x, int y, int w, int h, uint flags)'),
     };
   } catch (e) { api = null; }

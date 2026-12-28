@@ -1,6 +1,6 @@
 {
   "name": "notepad-by-paker",
-  "version": "0.3.14",
+  "version": "0.3.15",
   "description": "Notepad by Paker — writes down every thought",
   "main": "main.js",
   "author": "PakerSoft (https://pakersoft.com)",
@@ -26,6 +26,7 @@
       "voice.js",
       "voice-worker.js",
       "paker-folder.js", "preload.js",
+      "starsze.js",
       "app/**/*",
       "build/icon.png",
       "icon.png",

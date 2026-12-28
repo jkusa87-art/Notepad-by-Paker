@@ -25,6 +25,7 @@ Always the latest version. Free, no account needed.
 | System | File |
 |---|---|
 | **Windows 10 and 11** | [`Notepad-Windows.exe`](https://github.com/jkusa87-art/Notepad-by-Paker/releases/latest/download/Notepad-Windows.exe) |
+| **Windows 7, 8.1 and 32-bit computers** (test version) | [`Notepad-Windows7.exe`](https://github.com/jkusa87-art/Notepad-by-Paker/releases/latest/download/Notepad-Windows7.exe) – not checked on a real Windows 7, no speech-to-text |
 | **Android** | [`Notepad-Android.apk`](https://github.com/jkusa87-art/Notepad-by-Paker/releases/latest/download/Notepad-Android.apk) |
 | **Linux** | [`Notepad-Linux.AppImage`](https://github.com/jkusa87-art/Notepad-by-Paker/releases/latest/download/Notepad-Linux.AppImage) |
 

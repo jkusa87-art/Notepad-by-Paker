@@ -1,8 +1,8 @@
 /* Notatki w programie na komputer: jeden magazyn dla wszystkich okien, karteczki na pulpicie, przypomnienia, zasobnik i synchronizacja. */
-const { app, BrowserWindow, Menu, Tray, ipcMain, net, safeStorage, screen, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, Menu, Tray, ipcMain, safeStorage, screen, shell, nativeImage } = require('electron');
 const path = require('path'), fs = require('fs');
 const { pathToFileURL } = require('url');
-const P = require('./app/notes-core.js'), Sync = require('./app/notes-sync.js'), I = require('./app/i18n.js'), desk = require('./desk.js');
+const P = require('./app/notes-core.js'), Sync = require('./app/notes-sync.js'), I = require('./app/i18n.js'), desk = require('./desk.js'), fetchNet = require('./starsze.js');
 
 const NOTE_URL = pathToFileURL(path.join(__dirname, 'app', 'note.html')).href;
 const LOGIN_NAME = 'NotepadByPaker';
@@ -36,7 +36,7 @@ module.exports = function start(getMain, openMain) {
   const authFile = 'notes-sync.json';
   let syncData = (() => { const d = load(authFile, {}); try { if (d.enc) d.rt = safeStorage.decryptString(Buffer.from(d.enc, 'base64')); } catch (e) { d.rt = ''; } delete d.enc; return d; })();
   const sync = Sync.make({
-    http: async (method, url, headers, body) => { const r = await net.fetch(url, { method, headers, body: body || undefined, redirect: 'error', signal: AbortSignal.timeout(40000) }); return { status: r.status, text: await r.text() }; },
+    http: async (method, url, headers, body) => { const r = await fetchNet(url, { method, headers, body: body || undefined, redirect: 'error', signal: AbortSignal.timeout(40000) }); return { status: r.status, text: await r.text() }; },
     load: () => Object.assign({}, syncData),
     save: (s) => { syncData = Object.assign({}, s); const d = Object.assign({}, s); if (d.rt) { if (!safeStorage.isEncryptionAvailable()) d.rt = s.rt; else { d.enc = safeStorage.encryptString(s.rt).toString('base64'); delete d.rt; } } save(authFile, d); },
     notes: () => notes, put: async (l) => put(l) });

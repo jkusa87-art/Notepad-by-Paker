@@ -18,7 +18,7 @@ setTimeout(() => { console.error('Za długo'); process.exit(1); }, 120000);
     const { execFileSync } = require('child_process'), k = require('../desktop/node_modules/koffi'), u = k.load('user32.dll');
     assert(n.desk.native(), 'brak modułu koffi');
     const POINT = k.struct('POINT', { x: 'long', y: 'long' }), at = u.func('intptr_t __stdcall WindowFromPoint(POINT p)'), root = u.func('intptr_t __stdcall GetAncestor(intptr_t h, uint f)');
-    const seen = () => { const c = screen.dipToScreenPoint({ x: b.x + b.width / 2 | 0, y: b.y + b.height - 30 }), h = s.getNativeWindowHandle(); return Number(root(at(c), 2)) === Number(h.readBigInt64LE()); };
+    const seen = () => { const c = screen.dipToScreenPoint({ x: b.x + b.width / 2 | 0, y: b.y + b.height - 30 }), h = s.getNativeWindowHandle(); return Number(root(at(c), 2)) === (h.length === 8 ? Number(h.readBigInt64LE()) : h.readInt32LE()); };
     const ps = (c) => execFileSync('powershell', ['-NoProfile', '-Command', c]);
     const shot = (name) => { const o = ps(`Add-Type -AssemblyName System.Drawing,System.Windows.Forms; $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $m=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size); $k=New-Object System.Drawing.Bitmap $m,800,([int](800*$b.Height/$b.Width)); $s=New-Object System.IO.MemoryStream; $k.Save($s,[System.Drawing.Imaging.ImageFormat]::Jpeg); [Convert]::ToBase64String($s.ToArray())`).toString().trim(); for (let i = 0; i < o.length; i += 3000) console.log('IMG:' + name + ':' + o.slice(i, i + 3000)); };
     shot('przed');

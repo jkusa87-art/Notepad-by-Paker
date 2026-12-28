@@ -80,7 +80,7 @@
 
   /* silnik na urządzeniu */
   const engine = {
-    any: !!(desk || (A && A.engine())),
+    any: !!((desk && desk.engine) || (A && A.engine())),
     state: async () => (desk ? desk.state() : JSON.parse(A.modelState())),
     download: () => (desk ? desk.download() : A.modelDownload()), cancel: () => (desk ? desk.cancel() : A.modelCancel()), drop: () => (desk ? desk.drop() : A.modelDrop()),
     async run(id, people) { const r = until('text', (e) => e.id === id); if (desk) desk.run(id, people); else A.voiceRun(id, people); const e = await r; if (e.err) throw new Error(e.err); return e.parts; },

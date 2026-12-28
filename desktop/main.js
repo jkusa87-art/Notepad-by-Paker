@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session } = require('electron');
+require('./starsze.js'); // Electron 22 w wydaniu dla starszych Windows
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const path = require('path');
 const saveDir = require('./paker-folder')('Notatnik', 'Notepad'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach

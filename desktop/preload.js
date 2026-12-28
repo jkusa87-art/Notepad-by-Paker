@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('paker', {
   saveAs: (name, data) => ipcRenderer.invoke('saveAs', name, data),
   write: (token, data) => ipcRenderer.invoke('write', token, data),
   voice: {
+    engine: parseInt(process.versions.electron, 10) > 22, // wydanie dla starszych Windows ma dyktafon, ale nie ma silnika mowy
     state: () => ipcRenderer.invoke('voice:state'), download: () => ipcRenderer.invoke('voice:download'), cancel: () => ipcRenderer.invoke('voice:cancel'), drop: () => ipcRenderer.invoke('voice:drop'),
     begin: (id) => ipcRenderer.invoke('voice:begin', id), append: (id, buf) => ipcRenderer.invoke('voice:append', id, new Uint8Array(buf)), end: (id) => ipcRenderer.invoke('voice:end', id),
     length: (id) => ipcRenderer.invoke('voice:length', id), url: (id) => ipcRenderer.invoke('voice:url', id), remove: (id) => ipcRenderer.invoke('voice:remove', id), sweep: (ids) => ipcRenderer.invoke('voice:sweep', ids), save: (id, name) => ipcRenderer.invoke('voice:save', id, name),
