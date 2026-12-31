@@ -38,7 +38,7 @@
     // zapisujemy kopię roboczą (do ok. 3 MB), żeby nic nie zginęło po zamknięciu okna
     let budget = 3e6;
     const list = docs.map((d) => { const keep = d.text.length <= budget; if (keep) budget -= d.text.length; return { name: d.name, text: keep ? d.text : '', enc: d.enc, eol: d.eol, dirty: d.dirty && keep, sel: d.sel }; });
-    store.set('session', { docs: list, cur });
+    return store.set('session', { docs: list, cur });
   }
   function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(persistNow, 600); }
 
@@ -390,6 +390,8 @@
     for (const f of e.dataTransfer.files) { try { addFromBytes(f.name, new Uint8Array(await f.arrayBuffer()), null); } catch (err) { toast(T('Nie udało się odczytać pliku')); } }
   });
   window.addEventListener('beforeunload', () => { syncCur(); clearTimeout(saveTimer); persistNow(); });
+  // aktualizacja otwartego programu (desktop/wznowienie.js): false, gdy trwa nagranie albo tekst nie zmieścił się w kopii roboczej
+  window.pakerZapiszPrace = () => { if (window.pakerNagrywa) return false; if (document.activeElement) document.activeElement.blur(); syncCur(); clearTimeout(saveTimer); return persistNow() && docs.reduce((n, d) => n + d.text.length, 0) <= 3e6; };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { syncCur(); clearTimeout(saveTimer); persistNow(); } });
 
   window.pakerPause = () => { syncCur(); clearTimeout(saveTimer); persistNow(); };

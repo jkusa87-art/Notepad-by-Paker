@@ -151,11 +151,11 @@
           try {
             player.halt(); await rec.start(r, (v, s) => { mic.level(v); time.textContent = V.clock(s); }); id = r;
             const n = P.create({ title: (mode === 'rec' ? T('Nagranie') : T('Wywiad')) + ', ' + new Intl.DateTimeFormat(LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(Date.now()), recs: [{ id: r, d: 0, u: Date.now() }] }); nid = n.id; put([n]); // notatka od razu, żeby awaria nie zgubiła nagrania
-            busyRec = () => end(true); mic.state(true, T('Zatrzymaj')); state.textContent = T('Nagrywam… Naciśnij, żeby zakończyć.'); row.hidden = true; tabs.hidden = true;
+            busyRec = () => end(true); window.pakerNagrywa = true; mic.state(true, T('Zatrzymaj')); state.textContent = T('Nagrywam… Naciśnij, żeby zakończyć.'); row.hidden = true; tabs.hidden = true;
           } catch (e) { idle(); fail(e); } wait = false;
         }
         async function end(closing) {
-          const r = id; id = ''; busyRec = null; wait = true; let sec = 0; try { sec = await rec.stop(r); } catch (e) { fail(e); sec = await rec.length(r); }
+          const r = id; id = ''; busyRec = null; window.pakerNagrywa = false; wait = true; let sec = 0; try { sec = await rec.stop(r); } catch (e) { fail(e); sec = await rec.length(r); }
           const n = byId(nid); if (n) change(n, { recs: P.recs(n).map((x) => (x.id === r ? { id: r, d: Math.round(sec * 10) / 10, u: Date.now() } : x)) });
           if (mode === 'talk' && smart) engine.state().then((s) => { if (s.ready) toText(nid, r, people); else write('voice-people', people); }); if (!closing) { m.close(); edit(nid); } else toast(T('Nagranie jest zapisane w notatkach.'));
         }

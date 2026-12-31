@@ -1,6 +1,6 @@
 {
   "name": "notepad-by-paker",
-  "version": "0.3.15",
+  "version": "0.3.16",
   "description": "Notepad by Paker — writes down every thought",
   "main": "main.js",
   "author": "PakerSoft (https://pakersoft.com)",
@@ -20,6 +20,7 @@
     "productName": "Notepad by Paker",
     "files": [
       "main.js",
+      "wznowienie.js",
       "menu-pol.js",
       "notes.js",
       "desk.js",

@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Notepad by Paker"
 !define EXE "Notepad by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.3.15"
+  !define VERSION "0.3.16"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -34,6 +34,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !include "x64.nsh"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
+!include "wznowienie.nsh"
 !ifdef LEGACY
   !include "WinVer.nsh"
 !endif
@@ -266,6 +267,7 @@ Section "Program" SecMain
   SectionIn RO
   SetShellVarContext all
   ; zamknij działającą wersję (aktualizacja)
+  !insertmacro PakerZapiszPrace "Notepad by Paker"
   nsExec::Exec 'taskkill /im "${EXE}" /f'
   Sleep 400
   ; folder instalacji zawsze kończy się na „Notepad by Paker” – odinstalowanie nie usunie cudzych plików

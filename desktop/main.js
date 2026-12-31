@@ -49,6 +49,17 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => { if (url !== APP_URL) e.preventDefault(); });
 }
 
+/* aktualizacja otwartego programu: karty i notatki są już w pamięci programu, trzeba je tylko od razu zapisać na dysku */
+const reopenFile = () => path.join(app.getPath('userData'), 'wznow.json');
+const reopen = () => { try { const at = JSON.parse(fs.readFileSync(reopenFile(), 'utf8')).at; fs.unlinkSync(reopenFile()); return Date.now() - at < 86400000; } catch (e) { return false; } };
+async function saveWork() {
+  const open = win && !win.isDestroyed();
+  if (open && (await win.webContents.executeJavaScript('window.pakerZapiszPrace ? window.pakerZapiszPrace() : false')) !== true) return false;
+  session.defaultSession.flushStorageData(); await new Promise((r) => setTimeout(r, 1000));
+  if (open) fs.writeFileSync(reopenFile(), JSON.stringify({ at: Date.now() }));
+  return true;
+}
+
 Menu.setApplicationMenu(null);
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -99,7 +110,8 @@ else {
     voice = require('./voice.js')(trusted, () => win, saveDir);
     notes = require('./notes.js')(() => win, openMain);
     // start razem z systemem: tylko karteczki, przypomnienia i ikona przy zegarze
-    if (!(process.argv.includes('--tray') && notes.staying())) createWindow();
+    if (!(process.argv.includes('--tray') && notes.staying() && !reopen())) createWindow();
+    require('./wznowienie.js')(app, saveWork);
   });
   app.on('window-all-closed', () => { if (!notes || !notes.staying()) app.quit(); });
 }
