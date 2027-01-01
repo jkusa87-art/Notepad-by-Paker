@@ -1,6 +1,5 @@
-## 0.3.16
+## 0.3.17
 
-Aktualizacja przy otwartym programie: Notatnik sam zapisuje pracę, zamyka się, a potem otwiera z tymi samymi kartami i tekstem. Nie zamknie się w trakcie nagrywania.
+Program ma teraz te same kolory co pakersoft.com i pozostałe programy Paker: ten sam pomarańczowy, to samo jasne i ciemne tło. Działanie i Twoje ustawienia się nie zmieniły.
 
-Updating while the program is open: Notepad saves your work, closes and opens again with the same tabs and text. It will not close while recording.
-
+The program now uses the same colors as pakersoft.com and the other Paker programs: the same orange and the same light and dark backgrounds. How it works and your settings have not changed.
