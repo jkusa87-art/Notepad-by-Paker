@@ -155,6 +155,8 @@ class BackgroundSync : JobService() {
             w.settings.javaScriptEnabled = true; w.settings.domStorageEnabled = true; w.settings.allowFileAccess = false; w.settings.allowContentAccess = false
             w.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             w.webViewClient = object : WebViewClient() {
+                // brak pamięci: ta synchronizacja przepada, program zostaje, następna ruszy według planu
+                override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean { main.post { if (web === view) finish(p) }; return true }
                 override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? =
                     if (r.url.host == "appassets.androidplatform.net") loader.shouldInterceptRequest(r.url) else WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", emptyMap(), null)
                 override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest) = true

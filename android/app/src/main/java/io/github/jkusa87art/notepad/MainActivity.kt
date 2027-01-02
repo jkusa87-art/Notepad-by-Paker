@@ -43,6 +43,7 @@ class MainActivity : Activity() {
     private var speakNow = false
 
     private companion object {
+        private var goneAt = -60_000L
         const val REQ_FILE = 12
         const val SPEAK = "io.github.jkusa87art.notepad.SPEAK"
         const val HOST = "appassets.androidplatform.net"
@@ -78,6 +79,13 @@ class MainActivity : Activity() {
         s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
 
         web.webViewClient = object : WebViewClient() {
+            /* Gdy systemowi zabraknie pamięci, zamyka proces strony. Bez tej obsługi Android zamykał wtedy cały program. */
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                android.util.Log.w("PakerNotepad", "WebView renderer gone, crash=" + detail.didCrash())
+                (view.parent as? android.view.ViewGroup)?.removeView(view)
+                gone = true; if (shown) window.decorView.post { revive() }
+                return true
+            }
             // pliki programu + (tylko jeśli program tego wymaga) wskazane serwery; reszta jest blokowana
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 if (localOrigin(request.url) && request.url.path?.startsWith("/assets/") == true) loader.shouldInterceptRequest(request.url)
@@ -135,6 +143,15 @@ class MainActivity : Activity() {
         web.loadUrl(APP_URL)
     }
 
+    private var gone = false
+    /** Okno od nowa: od razu, gdy je widać, a w tle dopiero po powrocie. */
+    private fun revive() {
+        if (!gone || isFinishing || isDestroyed) return
+        gone = false; val now = android.os.SystemClock.elapsedRealtime(); val again = now - goneAt < 10_000; goneAt = now
+        if (again) finish() else recreate() // pada raz za razem: nie kręcimy się w kółko
+    }
+    private var shown = false
+
     private fun noteOf(i: Intent?): String? = i?.getStringExtra("note")?.takeIf { it.matches(Regex("[A-Za-z0-9-]{1,40}")) }
 
     override fun onNewIntent(intent: Intent) {
@@ -150,8 +167,8 @@ class MainActivity : Activity() {
         if (requestCode == Voice.REQ_MIC) voice.permission()
     }
 
-    override fun onStart() { super.onStart(); BackgroundSync.screenOpen = true }
-    override fun onStop() { BackgroundSync.screenOpen = false; super.onStop() }
+    override fun onStart() { super.onStart(); BackgroundSync.screenOpen = true; shown = true; if (gone) window.decorView.post { revive() } }
+    override fun onStop() { shown = false; BackgroundSync.screenOpen = false; super.onStop() }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)

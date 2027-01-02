@@ -320,6 +320,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash -euo pipefail -c 'test -s previous/Notepad-Android.apk; adb install previous/Notepad-Android.apk; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; adb install -r Notepad-Android.apk; adb shell am force-stop io.github.jkusa87art.notepad; adb shell am start -W -n io.github.jkusa87art.notepad/.MainActivity; adb shell pidof io.github.jkusa87art.notepad; bash tests/android-notes.sh; adb shell dumpsys package io.github.jkusa87art.notepad | tr -d "\r" | grep -E "versionCode=$(node -p "const v=require(\"./desktop/package.json\").version.split(\".\");v[0]*10000+v[1]*100+ +v[2]")([[:space:]]|$)"; adb uninstall io.github.jkusa87art.notepad'
+      - name: Brak pamięci w telefonie (emulator)
+        timeout-minutes: 20
+        run: |
+          rm -f "$RUNNER_TEMP/paker.keystore"
+          bash tests/silnik-emulator.sh Notepad-Android.apk io.github.jkusa87art.notepad io.github.jkusa87art.notepad.MainActivity
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Notepad-Android.apk, if-no-files-found: error }
       - if: always()
